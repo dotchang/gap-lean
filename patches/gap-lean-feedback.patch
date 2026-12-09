@@ -1,0 +1,149 @@
+diff --git a/gap/agent/multi_agent.py b/gap/agent/multi_agent.py
+index 6556233..806659e 100644
+--- a/gap/agent/multi_agent.py
++++ b/gap/agent/multi_agent.py
+@@ -19,6 +19,7 @@ from __future__ import annotations
+ 
+ import json
+ import logging
++import os
+ import re
+ from dataclasses import dataclass, field
+ from pathlib import Path
+@@ -186,6 +187,7 @@ async def generate_workflow(
+     task_prompt: str,
+     config: PipelineConfig,
+     output_dir: Path,
++    feedback: str | None = None,
+ ) -> tuple[str, dict[str, str], dict[str, str]]:
+     """Multi-agent workflow generation pipeline.
+ 
+@@ -199,6 +201,9 @@ async def generate_workflow(
+     trace_dir.mkdir(parents=True, exist_ok=True)
+ 
+     runner, ctx = _make_runner_and_ctx(config, workflow_dir, trace_dir=trace_dir)
++    # Why the previous attempt was rejected (set by run_codegen on regeneration);
++    # every agent's system prompt gets it via _inject_feedback.
++    ctx.feedback = feedback
+ 
+     # 1. Coordinator → workflow topology
+     coord = await runner.run_coordinator(task_prompt, ctx)
+@@ -333,10 +338,11 @@ async def run_codegen(
+         return (int(bool(r.validation_errors)), int(r.workflow_dir is not None))
+ 
+     best_failure: PipelineResult | None = None
++    feedback: str | None = None
+     for attempt in range(max_regen + 1):
+         result = await _codegen_attempt(
+             task_id=task_id, task_prompt=task_prompt,
+-            config=config, output_dir=output_dir,
++            config=config, output_dir=output_dir, feedback=feedback,
+         )
+         if result.success:
+             if attempt > 0:
+@@ -349,6 +355,7 @@ async def run_codegen(
+         if best_failure is None or _diagnostic_rank(result) > _diagnostic_rank(best_failure):
+             best_failure = result
+         if attempt < max_regen:
++            feedback = _regeneration_feedback(result) or feedback
+             logger.warning(
+                 "Task %d: graph still invalid after script-fixes (%s); "
+                 "regenerating from scratch (attempt %d/%d)",
+@@ -368,13 +375,14 @@ async def _codegen_attempt(
+     task_prompt: str,
+     config: PipelineConfig,
+     output_dir: Path,
++    feedback: str | None = None,
+ ) -> PipelineResult:
+     """One generate → write → validate → script-fix pass. Returns a
+     :class:`PipelineResult` (never raises on workflow failure — the error
+     lands in ``execution_stderr``)."""
+     try:
+         workflow_json, scripts, checkpoint_modules = await generate_workflow(
+-            task_id, task_prompt, config, output_dir,
++            task_id, task_prompt, config, output_dir, feedback=feedback,
+         )
+ 
+         wf_dir = output_dir / f"task_{task_id:02d}"
+@@ -467,6 +475,32 @@ async def _codegen_attempt(
+         )
+ 
+ 
++def _regeneration_feedback(result: PipelineResult) -> str | None:
++    """Explain a rejected attempt to the agents of the next regeneration.
++
++    Without this the re-roll starts from the same prompts and tends to repeat
++    the same mistake. With ``GAP_LEAN_RULES`` set, gap-lean renders formal-rule
++    violations (LN*) with their Lean counterexample path and a repair hint.
++    """
++    errors = list(result.validation_errors or [])
++    if not errors:
++        if result.execution_stderr.startswith("Post-generation validation failed"):
++            return ("### The previous graph failed to load\n\n"
++                    f"{result.execution_stderr}")
++        return None
++    if os.environ.get("GAP_LEAN_RULES") or os.environ.get("GAP_LEAN_CONFIG"):
++        try:
++            from gap_lean.feedback import format_feedback
++
++            text = format_feedback(errors)
++            if text:
++                return text
++        except Exception:
++            logger.warning("gap-lean feedback formatting failed", exc_info=True)
++    lines = "\n".join(f"- {e}" for e in errors[:12])
++    return f"### Validation errors of the previous graph (avoid them)\n\n{lines}"
++
++
+ def _run_graph_validation(wf_dir: Path, config: PipelineConfig) -> list:
+     try:
+         from gap.runtime.validate import validate_workflow
+diff --git a/gap/agent/subgraph_runner.py b/gap/agent/subgraph_runner.py
+index 3da37ce..9dd6750 100644
+--- a/gap/agent/subgraph_runner.py
++++ b/gap/agent/subgraph_runner.py
+@@ -260,6 +260,12 @@ class SubgraphRunner:
+             if struct_err:
+                 last_error = struct_err
+                 continue
++            # gap-lean: subgraph-local formal rules (skill allowed_tools and
++            # rules marked "local"), with a Lean counterexample per violation.
++            lean_err = _lean_subgraph_errors(sg_name, sg_dict, scripts, self.skills)
++            if lean_err:
++                last_error = lean_err
++                continue
+             # Checkpoint authoring has moved out of subgraph_agent's
+             # responsibility (run_checkpoint_agent handles it post-hoc).
+             for path, content in scripts.items():
+@@ -1337,6 +1343,31 @@ def _structural_subgraph_errors(
+     return "\n".join(str(i) for i in issues if i.severity == "error")
+ 
+ 
++def _lean_subgraph_errors(
++    sg_name: str,
++    sg_dict: dict,
++    scripts: dict[str, str],
++    skills: SkillsRegistry,
++) -> str:
++    """Opt-in (``GAP_LEAN_RULES``) Lean check of one just-generated subgraph.
++
++    Infrastructure failures (Lean binary missing, timeout) are logged and
++    ignored here: the post-assembly ``validate_workflow`` pass still runs the
++    full check and reports them as LN0.
++    """
++    import os
++
++    if not (os.environ.get("GAP_LEAN_RULES") or os.environ.get("GAP_LEAN_CONFIG")):
++        return ""
++    try:
++        from gap_lean.feedback import subgraph_errors
++
++        return subgraph_errors(sg_name, sg_dict, scripts, skills)
++    except Exception:
++        logger.warning("gap-lean subgraph check failed for %r", sg_name, exc_info=True)
++        return ""
++
++
+ def _validate_subgraph(
+     sg_dict: dict,
+     spec: dict,

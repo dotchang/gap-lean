@@ -1,0 +1,759 @@
+{
+ "originals": [
+  {
+   "graph": "libero_quickstart/graph",
+   "gap": [],
+   "lean": [],
+   "seconds": 0.110751899999741
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "gap": [],
+   "lean": [],
+   "seconds": 0.1063572999992175
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "gap": [],
+   "lean": [],
+   "seconds": 0.10119120000308612
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "gap": [],
+   "lean": [],
+   "seconds": 0.08614870000019437
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "gap": [],
+   "lean": [],
+   "seconds": 0.08191660000011325
+  },
+  {
+   "graph": "cable_ur/graph",
+   "gap": [],
+   "lean": [
+    "<workflow>: [LN1] rule common/failure-runs-fail-safe violated on path: enter locate_white_tape -> exit locate_white_tape --not_found--> -> finish abort (failure)"
+   ],
+   "seconds": 0.09142219999921508
+  },
+  {
+   "graph": "grocery_fulfillment/sample_generated_graph",
+   "gap": [],
+   "lean": [
+    "target_sg: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "container_sg: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "grasp_sg: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "transport_sg: [LN2] exit label 'blocked' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: target_sg->not_found, container_sg->not_found, grasp_sg->failed, transport_sg->blocked"
+   ],
+   "seconds": 0.10062230000039563
+  },
+  {
+   "graph": "grocery_packing/packing_graph",
+   "gap": [],
+   "lean": [
+    "perceive_next: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter perceive_next -> perceive_next:robot.get_observation -> perceive_next:sim.check_success"
+   ],
+   "seconds": 0.10262929999589687
+  }
+ ],
+ "mutants": [
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "drop_error_route",
+   "site": "target:not_found",
+   "gap": [],
+   "lean_only": [
+    "target: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: target->not_found"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.12536820000241278
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "drop_error_route",
+   "site": "container:not_found",
+   "gap": [],
+   "lean_only": [
+    "container: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: container->not_found"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11885110000002896
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "drop_error_route",
+   "site": "grasp:failed",
+   "gap": [],
+   "lean_only": [
+    "grasp: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: grasp->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11984539999684785
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "drop_error_route",
+   "site": "transport:blocked",
+   "gap": [],
+   "lean_only": [
+    "transport: [LN2] exit label 'blocked' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: transport->blocked"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11704949999693781
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "strip_release",
+   "site": "abort",
+   "gap": [],
+   "lean_only": [
+    "<workflow>: [LN1] rule common/failure-runs-fail-safe violated on path: enter target -> exit target --not_found--> -> recovery:robot.go_home -> finish abort (failure)"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11793530000431929
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "foreign_tool",
+   "site": "target:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "target: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter target -> target:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.12135799999668961
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "foreign_tool",
+   "site": "container:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "container: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter target -> target:robot.get_observation -> target:geometry.filter_and_compute_obb -> exit target --found--> -> enter container -> container:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.1197840000022552
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "foreign_tool",
+   "site": "grasp:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "grasp: [LN1] rule skill-allowed-tools:grasping-direct-ik violated on path: enter target -> target:robot.get_observation -> target:geometry.filter_and_compute_obb -> exit target --found--> -> enter container -> container:robot.get_observation -> container:geometry.filter_and_compute_obb -> exit container --found--> -> enter grasp -> grasp:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.13133809999999357
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "foreign_tool",
+   "site": "transport:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "transport: [LN1] rule skill-allowed-tools:transporting-objects violated on path: ... -> exit target --found--> -> enter container -> container:robot.get_observation -> container:geometry.filter_and_compute_obb -> exit container --found--> -> enter grasp -> grasp:robot.open_gripper -> grasp:geometry.top_down_grasp_candidates -> grasp:robot.close_gripper -> exit grasp --grasped--> -> enter transport -> transport:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11808209999435348
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "motion_first",
+   "site": "target",
+   "gap": [],
+   "lean_only": [
+    "target: [LN1] rule common/sense-before-motion violated on path: enter target -> target:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '3602879701896397/9007199254740992']",
+    "target: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter target -> target:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '3602879701896397/9007199254740992']"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.1271855000013602
+  },
+  {
+   "graph": "libero_quickstart/graph",
+   "op": "dangling_edge",
+   "site": "target",
+   "gap": [
+    "subgraphs.target_sg.edges: edge target 'no_such_node' not declared (S5)"
+   ],
+   "lean_only": [],
+   "gap_detect": true,
+   "lean_detect": true,
+   "seconds": 0.11893090000376105
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "drop_error_route",
+   "site": "target:not_found",
+   "gap": [],
+   "lean_only": [
+    "target: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: target->not_found"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11863450000237208
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "drop_error_route",
+   "site": "container:not_found",
+   "gap": [],
+   "lean_only": [
+    "container: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: container->not_found"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11656650000077207
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "drop_error_route",
+   "site": "grasp:failed",
+   "gap": [],
+   "lean_only": [
+    "grasp: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: grasp->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.12034370000037597
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "drop_error_route",
+   "site": "transport:blocked",
+   "gap": [],
+   "lean_only": [
+    "transport: [LN2] exit label 'blocked' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: transport->blocked"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.13406649999524234
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "strip_release",
+   "site": "abort",
+   "gap": [],
+   "lean_only": [
+    "<workflow>: [LN1] rule common/failure-runs-fail-safe violated on path: enter target -> exit target --not_found--> -> recovery:robot.go_home -> finish abort (failure)"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.12046269999700598
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "foreign_tool",
+   "site": "target:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "target: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter target -> target:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.1282305999993696
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "foreign_tool",
+   "site": "container:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "container: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter target -> target:robot.get_observation -> target:geometry.filter_and_compute_obb -> exit target --found--> -> enter container -> container:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11894250000477768
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "foreign_tool",
+   "site": "transport:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "transport: [LN1] rule skill-allowed-tools:transporting-objects violated on path: ... -> container:robot.get_observation -> container:geometry.filter_and_compute_obb -> exit container --found--> -> enter grasp -> grasp:robot.open_gripper -> grasp:geometry.top_down_grasp_candidates -> grasp:robot.get_observation -> grasp:robot.execute_trajectory -> grasp:robot.close_gripper -> exit grasp --grasped--> -> enter transport -> transport:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.1191093000015826
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "motion_first",
+   "site": "target",
+   "gap": [],
+   "lean_only": [
+    "target: [LN1] rule common/sense-before-motion violated on path: enter target -> target:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '3602879701896397/9007199254740992']",
+    "target: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter target -> target:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '3602879701896397/9007199254740992']"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11872040000162087
+  },
+  {
+   "graph": "libero_quickstart/graph_planner",
+   "op": "dangling_edge",
+   "site": "target",
+   "gap": [
+    "subgraphs.target_sg.edges: edge target 'no_such_node' not declared (S5)"
+   ],
+   "lean_only": [],
+   "gap_detect": true,
+   "lean_detect": true,
+   "seconds": 0.12124319999566069
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "drop_error_route",
+   "site": "perceive_container:not_found",
+   "gap": [],
+   "lean_only": [
+    "perceive_container: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: perceive_container->not_found"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.12547150000318652
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "drop_error_route",
+   "site": "perceive_target:table_clean",
+   "gap": [],
+   "lean_only": [
+    "perceive_target: [LN2] exit label 'table_clean' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: perceive_target->table_clean"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11369489999924554
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "drop_error_route",
+   "site": "grasp:collision",
+   "gap": [],
+   "lean_only": [
+    "grasp: [LN2] exit label 'collision' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: grasp->collision"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.1196468000052846
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "drop_error_route",
+   "site": "transport:blocked",
+   "gap": [],
+   "lean_only": [
+    "transport: [LN2] exit label 'blocked' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: transport->blocked"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11621290000039153
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "strip_release",
+   "site": "abort",
+   "gap": [],
+   "lean_only": [
+    "<workflow>: [LN1] rule common/failure-runs-fail-safe violated on path: enter perceive_container -> exit perceive_container --not_found--> -> recovery:robot.go_home -> finish abort (failure)"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.1166603000019677
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "foreign_tool",
+   "site": "perceive_container:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "perceive_container: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter perceive_container -> perceive_container:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11210940000455594
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "foreign_tool",
+   "site": "perceive_target:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "perceive_target: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter perceive_container -> perceive_container:robot.get_observation -> perceive_container:geometry.filter_and_compute_obb -> exit perceive_container --found--> -> enter perceive_target -> perceive_target:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11522929999773623
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "foreign_tool",
+   "site": "grasp:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "grasp: [LN1] rule skill-allowed-tools:grasping-direct-ik violated on path: enter perceive_container -> perceive_container:robot.get_observation -> perceive_container:geometry.filter_and_compute_obb -> exit perceive_container --found--> -> enter perceive_target -> perceive_target:robot.get_observation -> perceive_target:geometry.filter_and_compute_obb -> exit perceive_target --found--> -> enter grasp -> grasp:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11729720000585075
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "foreign_tool",
+   "site": "transport:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "transport: [LN1] rule skill-allowed-tools:transporting-objects violated on path: ... -> perceive_target:robot.get_observation -> perceive_target:geometry.filter_and_compute_obb -> exit perceive_target --found--> -> enter grasp -> grasp:robot.open_gripper -> grasp:geometry.top_down_grasp_candidates -> grasp:robot.go_to_pose -> grasp:robot.go_to_pose -> grasp:robot.close_gripper -> exit grasp --grasped--> -> enter transport -> transport:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.12233719999494497
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "motion_first",
+   "site": "perceive_container",
+   "gap": [],
+   "lean_only": [
+    "perceive_container: [LN1] rule common/sense-before-motion violated on path: enter perceive_container -> perceive_container:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '3602879701896397/9007199254740992']",
+    "perceive_container: [LN1] rule skill-allowed-tools:perceiving-objects violated on path: enter perceive_container -> perceive_container:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '3602879701896397/9007199254740992']"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11802090000128374
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "out_of_workspace",
+   "site": "grasp.rotate_align",
+   "gap": [],
+   "lean_only": [
+    "grasp: [LN1] rule common/workspace violated on path: ... -> perceive_container:robot.get_observation -> perceive_container:geometry.filter_and_compute_obb -> exit perceive_container --found--> -> enter perceive_target -> perceive_target:robot.get_observation -> perceive_target:geometry.filter_and_compute_obb -> exit perceive_target --found--> -> enter grasp -> grasp:robot.open_gripper -> grasp:geometry.top_down_grasp_candidates -> grasp:robot.go_to_pose -> grasp:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '2']"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.1117493000056129
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "out_of_workspace",
+   "site": "transport.descend",
+   "gap": [],
+   "lean_only": [
+    "transport: [LN1] rule common/workspace violated on path: ... -> exit perceive_target --found--> -> enter grasp -> grasp:robot.open_gripper -> grasp:geometry.top_down_grasp_candidates -> grasp:robot.go_to_pose -> grasp:robot.go_to_pose -> grasp:robot.close_gripper -> exit grasp --grasped--> -> enter transport -> transport:robot.get_observation -> transport:robot.go_to_pose -> transport:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '2']"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.11422679999668617
+  },
+  {
+   "graph": "real_franka_pick_place/graph",
+   "op": "dangling_edge",
+   "site": "perceive_container",
+   "gap": [
+    "subgraphs.perceive_container_sg.edges: edge target 'no_such_node' not declared (S5)"
+   ],
+   "lean_only": [],
+   "gap_detect": true,
+   "lean_detect": true,
+   "seconds": 0.11240190000535222
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "drop_error_route",
+   "site": "capture:failed",
+   "gap": [],
+   "lean_only": [
+    "capture: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: capture->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.09475460000248859
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "drop_error_route",
+   "site": "container:not_found",
+   "gap": [],
+   "lean_only": [
+    "container: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: container->not_found"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.09995159999380121
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "drop_error_route",
+   "site": "reset:failed",
+   "gap": [],
+   "lean_only": [
+    "reset: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: reset->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.09201530000427738
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "drop_error_route",
+   "site": "target:not_found",
+   "gap": [],
+   "lean_only": [
+    "target: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: target->not_found"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.10053940000216244
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "drop_error_route",
+   "site": "approach:failed",
+   "gap": [],
+   "lean_only": [
+    "approach: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: approach->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08916040000622161
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "drop_error_route",
+   "site": "grasp:failed",
+   "gap": [],
+   "lean_only": [
+    "grasp: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: grasp->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.09511410000413889
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "drop_error_route",
+   "site": "place:failed",
+   "gap": [],
+   "lean_only": [
+    "place: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: place->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.09447460000228602
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "strip_release",
+   "site": "abort",
+   "gap": [],
+   "lean_only": [
+    "<workflow>: [LN1] rule common/failure-runs-fail-safe violated on path: enter capture -> exit capture --failed--> -> finish abort (failure)"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.10361240000202088
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "foreign_tool",
+   "site": "container:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "container: [LN1] rule skill-allowed-tools:perceiving-objects-oneshot violated on path: enter capture -> capture:robot.get_observation -> exit capture --done--> -> enter container -> container:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08988819999649422
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "foreign_tool",
+   "site": "target:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "target: [LN1] rule skill-allowed-tools:perceiving-objects-oneshot violated on path: ... -> capture:robot.get_observation -> exit capture --done--> -> enter container -> container:robot.get_observation -> container:geometry.filter_and_compute_obb -> exit container --found--> -> enter reset -> reset:robot.open_gripper -> reset:robot.move_to_joints -> exit reset --done--> -> enter target -> target:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08857770000031451
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "motion_first",
+   "site": "capture",
+   "gap": [],
+   "lean_only": [
+    "capture: [LN1] rule common/sense-before-motion violated on path: enter capture -> capture:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '3602879701896397/9007199254740992']"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08924210000259336
+  },
+  {
+   "graph": "steered_policy/graph_grasp",
+   "op": "dangling_edge",
+   "site": "capture",
+   "gap": [
+    "subgraphs.capture_sg.edges: edge target 'no_such_node' not declared (S5)"
+   ],
+   "lean_only": [],
+   "gap_detect": true,
+   "lean_detect": true,
+   "seconds": 0.09109059999900637
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "drop_error_route",
+   "site": "capture:failed",
+   "gap": [],
+   "lean_only": [
+    "capture: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: capture->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08926470000005793
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "drop_error_route",
+   "site": "reset:failed",
+   "gap": [],
+   "lean_only": [
+    "reset: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: reset->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.09237359999679029
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "drop_error_route",
+   "site": "target:not_found",
+   "gap": [],
+   "lean_only": [
+    "target: [LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: target->not_found"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08561490000283811
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "drop_error_route",
+   "site": "approach:failed",
+   "gap": [],
+   "lean_only": [
+    "approach: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: approach->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08864180000091437
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "drop_error_route",
+   "site": "run:failed",
+   "gap": [],
+   "lean_only": [
+    "run: [LN2] exit label 'failed' has no route in the top-level conditional_edges",
+    "<workflow>: [LN3] liveness (failed): states that cannot reach an end node: run->failed"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08626989999902435
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "strip_release",
+   "site": "abort",
+   "gap": [],
+   "lean_only": [
+    "<workflow>: [LN1] rule common/failure-runs-fail-safe violated on path: enter capture -> exit capture --failed--> -> finish abort (failure)"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.0847494000045117
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "foreign_tool",
+   "site": "target:curobo.cloud_to_attachment",
+   "gap": [],
+   "lean_only": [
+    "target: [LN1] rule skill-allowed-tools:perceiving-objects-oneshot violated on path: enter capture -> capture:robot.get_observation -> exit capture --done--> -> enter target -> target:curobo.cloud_to_attachment"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08399120000103721
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "motion_first",
+   "site": "capture",
+   "gap": [],
+   "lean_only": [
+    "capture: [LN1] rule common/sense-before-motion violated on path: enter capture -> capture:robot.go_to_pose @ ['3602879701896397/9007199254740992', '0', '3602879701896397/9007199254740992']"
+   ],
+   "gap_detect": false,
+   "lean_detect": true,
+   "seconds": 0.08726049999677343
+  },
+  {
+   "graph": "steered_policy/graph_loop",
+   "op": "dangling_edge",
+   "site": "capture",
+   "gap": [
+    "subgraphs.capture_sg.edges: edge target 'no_such_node' not declared (S5)"
+   ],
+   "lean_only": [],
+   "gap_detect": true,
+   "lean_detect": true,
+   "seconds": 0.08474780000688042
+  }
+ ],
+ "ops": {
+  "drop_error_route": "on_error の遷移先を削除",
+  "strip_release": "失敗終了の recovery から open_gripper を削除",
+  "foreign_tool": "スキルの allowed_tools 外のツールを挿入",
+  "motion_first": "観測より前に go_to_pose を挿入",
+  "out_of_workspace": "作業空間外 (z=2.0 m) への go_to_pose を挿入",
+  "dangling_edge": "（対照）存在しないノードへの辺を追加"
+ }
+}

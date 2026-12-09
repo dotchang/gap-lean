@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GaP × Lean 実験レポート</title>
+<meta name="claude:search" content="Graph-as-Policy のロボット行動ルールを Lean 4 で検証する仕組みの実験レポート。注入欠陥の検出率、実行時シールドの効果、失敗からのルール学習と削除の3実験を、横棒グラフ・タイムライン・累積グラフと 3D 動画で示す。技術報告・評価レポート形式。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Noto+Sans+JP:wght@400;600&family=Noto+Serif+JP:wght@600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* VOICE work: technical evaluation report, newspaper graphics-desk standard
+   IDEA a weekly-leader analysis page: finding as headline, ruled panels, exact charts
+   PICTURE top: three before/after figure pairs; then per-experiment charts and the shield video
+   COLOUR white ground, ink #121212, red #e3120b for harm, slate #2e6f8e for gap-lean, pale #e3ecf0 panels
+   TYPE Source Serif 4 / Noto Serif JP display + Inter / Noto Sans JP text
+   LAYOUT red tab, headline across, key-figure row; sections in two columns (text | chart), stacked below 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#e8edf0);--mut:light-dark(#5b6470,#9fb0bb);--red:light-dark(#e3120b,#ff5a4f);--sl:light-dark(#2e6f8e,#6fb3d4);--pan:light-dark(#e3ecf0,#18262e);--rule:light-dark(#c9d3d9,#2b3b45);--fb:light-dark(#9cc3d6,#3d6f87)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,"Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Source Serif 4","Noto Serif JP",serif;font-weight:600;letter-spacing:-.01em;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,4vw,44px);max-width:30em}
+h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:12px}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:0 0 12px;max-width:44em}
+.tab{display:inline-block;background:var(--red);color:#fff;font-weight:600;font-size:14px;padding:4px 12px;margin-bottom:16px}
+.lead{font-size:17px;margin-top:16px}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:0;border-top:3px solid var(--ink);margin-top:26px}
+.kf div{padding:14px 18px 12px 0;border-bottom:1px solid var(--rule)}
+.kf b{display:block;font:600 clamp(28px,3.4vw,40px)/1.1 "Source Serif 4",serif;white-space:nowrap}
+.kf b i{font-style:normal;color:var(--mut);font-size:.6em;font-weight:400}
+.kf span{font-size:14px;color:var(--mut)}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--rule);font-size:15px;white-space:nowrap}
+nav a{color:var(--ink)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;background:var(--bg);z-index:2}}
+html{scroll-padding-top:60px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--pan);padding:18px 20px}
+.note{font-size:14px;color:var(--mut)}
+.bars .row{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:10px 0;border-bottom:1px solid var(--rule)}
+.bars .lab{font-size:15px}
+.bars .lab small{color:var(--mut);font-size:13px;margin-left:6px;white-space:nowrap}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4.2em;align-items:center;gap:8px;font-size:13px}
+.bar .t{height:14px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.bar .t i{display:block;height:100%}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mut);margin:8px 0}
+.leg i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:600;border-bottom:2px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-size:13px;overflow-wrap:anywhere;background:var(--pan);padding:1px 4px}
+pre{overflow-x:auto;background:var(--pan);padding:14px;font-size:13px;line-height:1.5}
+video,img{max-width:100%;display:block;background:#fff}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,"Noto Sans JP",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px}
+.cells{display:grid;grid-template-columns:repeat(100,minmax(0,1fr));height:22px;gap:1px}
+.cells i{display:block}
+.marks{position:relative;height:40px;font-size:12px;color:var(--mut)}
+.marks span{position:absolute;bottom:0;border-left:1px solid var(--ink);padding-left:4px;height:40px;line-height:1.25;white-space:nowrap}
+.marks span.r{border-left:0;border-right:1px solid var(--ink);padding:0 4px 0 0;transform:translateX(-100%);text-align:right}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.tl{grid-template-columns:minmax(0,1fr)}.marks{height:52px}}
+@media(prefers-reduced-motion:reduce){video{animation:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<span class="tab">実験レポート</span>
+<h1>Lean で書いた行動ルールは、注入した欠陥グラフを全件見つけ、危険な指令を実行前に止めた</h1>
+<p class="lead">Graph-as-Policy（GaP）に Lean 4 の行動ルール検査を組み込んだ PoC を、3つの小さな実験で評価しました。静的検査は、GaP 標準のバリデータが1件も検出しなかった欠陥50件をすべて検出しました。実行時シールドは、危険な移動指令の実行を 287 件から 0 件に減らしました。ただしそのためには、ロボットの初期位置をモニタに知らせる必要がありました。失敗から学ぶルールは衝突を 22 回から 2 回に減らしました。ただし環境が変わる場合は、古い成功例をどこまで信じるかで結果が大きく変わりました。</p>
+<p class="note">実験2・3は GPU を使わない玩具の運動学シミュレーションで、実機や物理シミュレータではありません。LLM も使っていません。どの判定も、実際の Lean 検査器（<code>gaplean</code>）で行っています。</p>
+<div class="kf" id="kf"></div>
+</div></header>
+<nav class="scroll"><a href="#e1">1 静的検査</a><a href="#e2">2 実行時シールド</a><a href="#e3">3 失敗からの学習と削除</a><a href="#limits">限界</a><a href="#repro">再現方法</a></nav>
+
+<section class="band" id="e1"><div class="wrap">
+<h2>1. GaP 標準の検査が通す欠陥を、Lean の検査がすべて拒否した</h2>
+<div class="two">
+<div>
+<p>すべてのルールに合格する GaP 同梱例題 5 グラフに、5種類の欠陥を機械的に注入しました。適用できる箇所ごとに1個ずつ作り、計 50 個の変異グラフになりました。それぞれを GaP の <code>validate_workflow</code>（スキルとツールのレジストリ付き）で検査し、次に同じ呼び出しで Lean 検査を有効にして検査しました。エラーが1件でも出れば「検出」とします。</p>
+<p>注入した欠陥はどれも、実行すると事故やクラッシュにつながる種類のものです。例: エラー時の遷移先がない、失敗時にグリッパを開かない、観測前に動く。GaP の検査は構造（ノードや辺の整合）を見ますが、これらの意味的な規則は見ていません。対照として、GaP が検出できるはずの「存在しないノードへの辺」も入れ、両方の検査が 5/5 検出することを確かめました。これでハーネス自体は正しく動いていると言えます。</p>
+<p>元の 8 例題で GaP 標準がエラーを出したものは 0 件でした。Lean は 3 件を拒否しました（下の表）。検査時間は GaP の検査と合わせて 1 グラフあたり中央値 <b id="t1"></b> です。</p>
+</div>
+<div>
+<div class="leg"><span><i style="background:var(--mut)"></i>GaP 標準の検査</span><span><i style="background:var(--sl)"></i>＋ Lean 検査</span></div>
+<div class="bars" id="e1bars"></div>
+</div>
+</div>
+<h3>どのルールで検出したか</h3>
+<div class="scroll"><table id="e1codes"><thead><tr><th>注入した欠陥</th><th class="n">変異数</th><th>Lean の検出コードと理由</th></tr></thead><tbody></tbody></table></div>
+<h3>元の例題 8 件</h3>
+<div class="scroll"><table id="e1orig"><thead><tr><th>例題</th><th class="n">GaP エラー</th><th>Lean の判定</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band" id="e2" style="background:var(--pan)"><div class="wrap">
+<h2>2. 実行時シールドは危険な指令を 287 件から 0 件にした。ただし初期位置の通知が必要</h2>
+<div class="two">
+<div>
+<p>玩具のピック＆プレース方策が手先の目標位置を順に指令します（0.25 m 刻み、300 エピソード、計 2,488 指令）。各指令は 6% の確率で、認識の外れ値や IK の誤りを模した、作業空間より広い箱の中のランダムな点に置き換わります。すべての指令を実際の Lean モニタに通し、リポジトリのルール（作業空間の箱 <code>site-workspace-box</code>、各軸 0.6 m のステップ上限 <code>site-max-step</code>）で判定しました。正解は、同じ定義で Python 側で独立に計算しています。</p>
+<p>シールドなしでは、外れ値 <b id="f2"></b> 件に対し危険な実行が <b>287 件</b> に増えました。外れ値で遠くへ飛んだ後、次の正常な指令が「大きく戻る」ステップ違反になるため、危険が連鎖します。シールドありではこの連鎖が起きません。</p>
+<p>シールドありでも 2 件がすり抜けました。<b>各エピソードの最初の指令では、モニタがロボットの現在位置を知らず、ステップ幅を判定できない</b>ためです。開始時に現在位置（<code>get_ee_pose</code>）をモニタに伝えると 0 件になり、Lean の判定は全 2,488 件で正解と一致しました。安全な指令を止めた誤ブロックは、どの条件でも 0 件でした。</p>
+</div>
+<div>
+<video src="e2_shield.mp4" poster="e2_shield_still.png" controls muted loop playsinline preload="metadata"></video>
+<p class="note">同じ指令列を2条件で実行した例（エピソード 1, 2, 6）。灰色の箱が作業空間、赤線が危険な移動、× がシールドの止めた指令。</p>
+</div>
+</div>
+<div class="scroll" style="margin-top:18px"><table id="e2t"><thead><tr><th>条件</th><th class="n">危険な実行</th><th class="n">うち作業空間外</th><th class="n">うちステップ超過</th><th class="n">ブロック</th><th class="n">誤ブロック</th><th class="n">Lean と正解の一致</th></tr></thead><tbody></tbody></table></div>
+<p class="note" id="lat"></p>
+</div></section>
+
+<section class="band" id="e3"><div class="wrap">
+<h2>3. 失敗から学んだ禁止ルールで衝突は 22 回から 2 回に減った。古い成功例の扱いが鍵</h2>
+<div class="two">
+<div>
+<p>6 つのビンのどこかに置かれた物体を真上から掴む玩具タスクを 100 エピソード実行しました。方策からは見えない治具が、次のように変化します。</p>
+<ul><li>ビン 4 の真上からの降下は、エピソード 0–69 の間、治具に衝突する。</li><li>エピソード 30 からは、ビン 1 にも治具が現れる。</li><li>エピソード 70 で作業者がビン 4 の治具を撤去し、遠隔操作で成功例を 3 回記録する。</li></ul>
+<p>グラフには再試行の枝があり、真上からの降下をシールドが止めると、横から掴む代替経路（遅い）に切り替わります。衝突のたびに、実装済みの学習器 <code>gap_lean.miner.mine</code> が禁止領域の候補ルールを作ります。Lean の <code>rules-check</code> は、候補が失敗を拒否し、既知の成功例とグラフを拒否しない場合だけ採用します。採用したルールは作業者の承認で有効になります（この実験では即時承認を模擬）。成功例と矛盾するルールは <code>suggest_retirements</code> が削除候補に挙げ、作業者が削除します。</p>
+<p>結果は条件で大きく分かれました。すべての成功例を照合に使うと、ビン 1 の禁止ルールは毎回棄却されました。<b>治具が置かれる前のビン 1 での成功例と矛盾する</b>ためで、衝突は 9 回残りました。成功例を直近 20 エピソード分に限ると、危険箇所ごとに最初の 1 回だけの衝突で済みました（計 2 回）。ビン 4 のルールは、遠隔操作の成功例を根拠にエピソード 70 で正しく削除され、ビン 4 は速い経路に戻りました。</p>
+</div>
+<div>
+<div class="fig" id="cum" style="min-height:320px"></div>
+<p class="note">累積衝突回数。線の右端の数値が 100 エピソード後の合計。薄い赤の帯は治具がある期間（ビン 4 は 0–69、ビン 1 は 30 以降。重なる 30–69 は濃い）。</p>
+</div>
+</div>
+<h3>エピソードごとの結果</h3>
+<div class="leg"><span><i style="background:var(--red)"></i>衝突</span><span><i style="background:var(--sl)"></i>真上から成功（10 s）</span><span><i style="background:var(--fb)"></i>代替経路で成功（14 s）</span></div>
+<div class="tl" id="tl"></div>
+<h3>ルールの生成・承認・削除の記録（直近 20 エピソード条件）</h3>
+<div class="scroll"><table class="stack" id="e3ev"><thead><tr><th class="n">エピソード</th><th>出来事</th><th>ルール</th><th>内容</th></tr></thead><tbody></tbody></table></div>
+<p class="note" id="mt"></p>
+</div></section>
+
+<section class="band" id="limits" style="background:var(--pan)"><div class="wrap">
+<h2>限界と、次に確かめること</h2>
+<div class="two">
+<div>
+<h3>この実験で言えないこと</h3>
+<p>欠陥は機械的に注入したもので、LLM が実際に生む誤りの分布を表してはいません。実験2・3の世界は運動学だけの玩具で、衝突判定もビンと治具の対応表に基づいています。実験3の作業者承認は即時に模擬しており、人がどれだけ早く判断できるかは測っていません。乱数シードは各実験 1 つです。</p>
+<h3>見つかった改善点</h3>
+<p>実行時シールドは、ロボットの現在位置で初期化する必要があります。今の <code>Shield.attach</code> はこれをしていないため、接続直後の最初の指令がステップ上限の検査をすり抜けます。学習器が照合に使う成功例には、時間窓や環境変更の記録といった「いつの成功か」の情報が必要です。この PoC には、まだその仕組みがありません。</p>
+</div>
+<div>
+<h3>次の実験</h3>
+<p>LLM 込みの比較: 実際の LLM で GaP のコード生成を回し、Lean の反例を修正ループに返す場合と返さない場合で、最終グラフの合格率と試行回数を比べます。</p>
+<p>実機に近い環境: LIBERO / Isaac のシミュレーションでシールドを有効にし、ブロックが <code>on_error</code> と recovery を経て安全に終わることを確認します。</p>
+<p>学習: 環境の変化を記録して成功例の有効期限を管理し、時間窓の幅による安全性と過剰ブロックのトレードオフを測ります。</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="repro"><div class="wrap">
+<h2>再現方法</h2>
+<p>リポジトリ（<code>C:\workspace\lean</code>）で <code>scripts/setup.sh</code> を実行した後、次を順に実行します。どれも CPU のみで数十秒以内に終わります。</p>
+<pre>cd experiments
+../python/.venv/Scripts/python e1_mutations.py   # → out/e1_mutations.json
+../python/.venv/Scripts/python e2_shield.py      # → out/e2_shield.json
+../python/.venv/Scripts/python e2_video.py       # → out/e2_shield.mp4
+../python/.venv/Scripts/python e3_learning.py    # → out/e3_learning.json
+../python/.venv/Scripts/python build_report.py   # → report/index.html</pre>
+<p class="note">Lean 4.36.0、GaP e572392、open-robot-skills 752dfbd。乱数シード: 実験2 = 7、実験3 = 3。</p>
+</div></section>
+
+<script>
+{
+const D = {"e1":{"ops":{"drop_error_route":{"label":"on_error の遷移先を削除","n":24,"gap":0,"lean":24,"codes":{"LN2":24,"LN3":24},"graphs":5},"strip_release":{"label":"失敗終了の recovery から open_gripper を削除","n":5,"gap":0,"lean":5,"codes":{"LN1 core-failure-releases-gripper":5},"graphs":5},"foreign_tool":{"label":"スキルの allowed_tools 外のツールを挿入","n":14,"gap":0,"lean":14,"codes":{"LN1 skill-allowed-tools:perceiving-objects":6,"LN1 skill-allowed-tools:grasping-direct-ik":2,"LN1 skill-allowed-tools:transporting-objects":3,"LN1 skill-allowed-tools:perceiving-objects-oneshot":3},"graphs":5},"motion_first":{"label":"観測より前に go_to_pose を挿入","n":5,"gap":0,"lean":5,"codes":{"LN1 core-sense-before-motion":5,"LN1 skill-allowed-tools:perceiving-objects":3},"graphs":5},"dangling_edge":{"label":"（対照）存在しないノードへの辺を追加","n":5,"gap":5,"lean":5,"codes":{},"graphs":5},"out_of_workspace":{"label":"作業空間外 (z=2.0 m) への go_to_pose を挿入","n":2,"gap":0,"lean":2,"codes":{"LN1 site-workspace-box":2},"graphs":1}},"orig":[{"g":"libero_quickstart/graph","gap":0,"lean":[],"nl":0,"s":0.101},{"g":"libero_quickstart/graph_planner","gap":0,"lean":[],"nl":0,"s":0.096},{"g":"real_franka_pick_place/graph","gap":0,"lean":[],"nl":0,"s":0.097},{"g":"steered_policy/graph_grasp","gap":0,"lean":[],"nl":0,"s":0.081},{"g":"steered_policy/graph_loop","gap":0,"lean":[],"nl":0,"s":0.077},{"g":"cable_ur/graph","gap":0,"lean":["[LN1] rule core-failure-releases-gripper violated"],"nl":1,"s":0.083},{"g":"grocery_fulfillment/sample_generated_graph","gap":0,"lean":["[LN2] exit label 'not_found' has no route in the top-level conditional_edges","[LN2] exit label 'not_found' has no route in the top-level conditional_edges","[LN2] exit label 'failed' has no route in the top-level conditional_edges"],"nl":5,"s":0.093},{"g":"grocery_packing/packing_graph","gap":0,"lean":["[LN1] rule skill-allowed-tools:perceiving-objects violated"],"nl":1,"s":0.094}],"sec_median":0.11450820000027306,"sec_max":0.1347135000032722,"n":55},"e2":{"params":{"episodes":300,"p_fault":0.06,"seed":7,"box":[[-1.0,-1.0,-0.05],[1.0,1.0,1.6]],"max_step":0.6},"no_shield":{"commands":2488,"faults":172,"unsafe_executed":287,"unsafe_by_rule":{"site-workspace-box":128,"site-max-step":285},"blocked":0,"blocked_safe":0,"agree":2477,"episodes_with_unsafe":133},"shield":{"commands":2488,"faults":172,"unsafe_executed":2,"unsafe_by_rule":{"site-workspace-box":0,"site-max-step":2},"blocked":175,"blocked_safe":0,"agree":2477,"episodes_with_unsafe":2},"shield_seeded":{"commands":2488,"faults":172,"unsafe_executed":0,"unsafe_by_rule":{"site-workspace-box":0,"site-max-step":0},"blocked":163,"blocked_safe":0,"agree":2488,"episodes_with_unsafe":0},"latency_ms":{"median":0.06430000212276354,"p95":0.15279999934136868,"max":0.31209999724524096,"n":7464}},"e3":{"params":{"episodes":100,"seed":3,"bins":[[0.35,-0.25],[0.35,0.0],[0.35,0.25],[0.55,-0.25],[0.55,0.0],[0.55,0.25]],"fixture_bin1_from":30,"fixture_bin4_until":70},"baseline":{"counts":{"collision":22,"success_primary":78,"success_fallback":0},"seq":"PCCPPPPCPPPPPPPPPCCPPPCPPPPPPPCCPPPPPPPCCPPPPPPPPPPPPPCCCPPCCCCCCPCPPPPPPPPPPPPCPPPPPCPPPPPPPPPPPPPP","bins":[1,4,4,2,5,3,1,4,0,0,2,3,3,1,1,5,2,4,4,0,5,2,4,5,2,5,0,2,0,0,4,4,0,0,2,0,2,3,3,4,4,5,2,0,2,5,2,2,3,5,5,2,2,3,4,4,1,5,2,1,1,1,1,1,4,5,4,2,2,3,4,5,5,4,0,0,5,3,5,1,3,0,4,2,0,1,5,2,4,0,0,0,4,0,4,2,0,0,3,3],"events":[]},"learning":{"counts":{"collision":9,"success_primary":78,"success_fallback":13},"seq":"PCFPPPPFPPPPPPPPPFFPPPFPPPPPPPFFPPPPPPPFFPPPPPPPPPPPPPFFCPPCCCCCFPFPPPPPPPPPPPPCPPPPPCPPPPPPPPPPPPPP","bins":[1,4,4,2,5,3,1,4,0,0,2,3,3,1,1,5,2,4,4,0,5,2,4,5,2,5,0,2,0,0,4,4,0,0,2,0,2,3,3,4,4,5,2,0,2,5,2,2,3,5,5,2,2,3,4,4,1,5,2,1,1,1,1,1,4,5,4,2,2,3,4,5,5,4,0,0,5,3,5,1,3,0,4,2,0,1,5,2,4,0,0,0,4,0,4,2,0,0,3,3],"events":[{"episode":1,"kind":"candidate","rule":"learned-region-34d95324","candidateKind":"region","verdict":"accept","reasons":[],"seconds":0.03666509999311529,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"},{"episode":1,"kind":"approved","rule":"learned-region-34d95324"},{"episode":56,"kind":"candidate","rule":"learned-region-1160a19a","candidateKind":"region","verdict":"reject","reasons":["candidate rejects a known-success trace"],"seconds":0.03419739999662852,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34827786432112706, 0.0017806361194874576, 0.02] (±0.02 m)"},{"episode":59,"kind":"candidate","rule":"learned-region-099fc29d","candidateKind":"region","verdict":"reject","reasons":["candidate rejects a known-success trace"],"seconds":0.03318409999337746,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3493843073256139, 0.0035553519398488663, 0.02] (±0.02 m)"},{"episode":60,"kind":"candidate","rule":"learned-region-52c7a726","candidateKind":"region","verdict":"reject","reasons":["candidate rejects a known-success trace"],"seconds":0.036068100002012216,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34579948338394684, 0.0024206988252872506, 0.02] (±0.02 m)"},{"episode":61,"kind":"candidate","rule":"learned-region-3fa96117","candidateKind":"region","verdict":"reject","reasons":["candidate rejects a known-success trace"],"seconds":0.03538790000311565,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3538489827192129, -0.000488978157147775, 0.02] (±0.02 m)"},{"episode":62,"kind":"candidate","rule":"learned-region-5ae23038","candidateKind":"region","verdict":"reject","reasons":["candidate rejects a known-success trace"],"seconds":0.03390130000479985,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.35287006937868287, -0.004660910850046007, 0.02] (±0.02 m)"},{"episode":63,"kind":"candidate","rule":"learned-region-052f0ab6","candidateKind":"region","verdict":"reject","reasons":["candidate rejects a known-success trace"],"seconds":0.03336180000042077,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34815140894105856, 0.003362050118928878, 0.02] (±0.02 m)"},{"episode":70,"kind":"retired","rule":"learned-region-34d95324","reason":"violated by successful runs","seconds":0.03508489999512676,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"},{"episode":79,"kind":"candidate","rule":"learned-region-37bdceaf","candidateKind":"region","verdict":"reject","reasons":["candidate rejects a known-success trace"],"seconds":0.03604720000294037,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.35162896104304825, 0.00024964135415824883, 0.02] (±0.02 m)"},{"episode":85,"kind":"candidate","rule":"learned-region-1601c0da","candidateKind":"region","verdict":"reject","reasons":["candidate rejects a known-success trace"],"seconds":0.03436340000189375,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3532349876255358, -0.004924952798522909, 0.02] (±0.02 m)"}]},"learning_window":{"counts":{"collision":2,"success_primary":78,"success_fallback":20},"seq":"PCFPPPPFPPPPPPPPPFFPPPFPPPPPPPFFPPPPPPPFFPPPPPPPPPPPPPFFCPPFFFFFFPFPPPPPPPPPPPPFPPPPPFPPPPPPPPPPPPPP","bins":[1,4,4,2,5,3,1,4,0,0,2,3,3,1,1,5,2,4,4,0,5,2,4,5,2,5,0,2,0,0,4,4,0,0,2,0,2,3,3,4,4,5,2,0,2,5,2,2,3,5,5,2,2,3,4,4,1,5,2,1,1,1,1,1,4,5,4,2,2,3,4,5,5,4,0,0,5,3,5,1,3,0,4,2,0,1,5,2,4,0,0,0,4,0,4,2,0,0,3,3],"events":[{"episode":1,"kind":"candidate","rule":"learned-region-34d95324","candidateKind":"region","verdict":"accept","reasons":[],"seconds":0.03267000000050757,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"},{"episode":1,"kind":"approved","rule":"learned-region-34d95324"},{"episode":56,"kind":"candidate","rule":"learned-region-1160a19a","candidateKind":"region","verdict":"accept","reasons":[],"seconds":0.03278670000145212,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34827786432112706, 0.0017806361194874576, 0.02] (±0.02 m)"},{"episode":56,"kind":"approved","rule":"learned-region-1160a19a"},{"episode":70,"kind":"retired","rule":"learned-region-34d95324","reason":"violated by successful runs","seconds":0.03142440000374336,"description":"in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"}]}}};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const e1 = D.e1, e2 = D.e2, e3 = D.e3;
+const ops = Object.values(e1.ops);
+const inj = ops.filter((o, i) => Object.keys(e1.ops)[i] !== 'dangling_edge');
+const nInj = inj.reduce((a, o) => a + o.n, 0), gInj = inj.reduce((a, o) => a + o.gap, 0), lInj = inj.reduce((a, o) => a + o.lean, 0);
+$('kf').innerHTML = [
+  [`${lInj}<i>/${nInj}</i>`, `注入欠陥の検出数（GaP 標準は ${gInj}/${nInj}）`],
+  [`${e2.no_shield.unsafe_executed}<i> → </i>${e2.shield_seeded.unsafe_executed}`, '危険な指令の実行数（シールドなし → あり）'],
+  [`${e3.baseline.counts.collision}<i> → </i>${e3.learning_window.counts.collision}`, '衝突回数（学習なし → 学習あり、100 エピソード）'],
+  [`${e2.latency_ms.median.toFixed(2)}<i> ms</i>`, '1 指令あたりのモニタ判定時間（中央値）']
+].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
+$('t1').textContent = `${(e1.sec_median * 1000).toFixed(0)} ms`;
+$('e1bars').innerHTML = ops.map(o => `<div class="row"><div class="lab">${esc(o.label)}<small>n = ${o.n}</small></div>` +
+  [['GaP 標準', o.gap, 'var(--mut)'], ['＋ Lean', o.lean, 'var(--sl)']].map(([l, v, c]) =>
+    `<div class="bar"><span>${l}</span><div class="t"><i style="width:${100 * v / o.n}%;background:${c}"></i></div><span class="v">${v}/${o.n}</span></div>`).join('') + '</div>').join('');
+$('e1codes').tBodies[0].innerHTML = ops.map(o => `<tr><td>${esc(o.label)}</td><td class="n">${o.n}</td><td>${
+  Object.entries(o.codes).map(([k, v]) => `<code>${esc(k)}</code> ×${v}`).join('<br>') || 'GaP 自身の構造エラー（S5）'}</td></tr>`).join('');
+$('e1orig').tBodies[0].innerHTML = e1.orig.map(o => `<tr><td><code>${esc(o.g)}</code></td><td class="n">${o.gap}</td><td>${
+  o.nl ? o.lean.map(esc).join('<br>') + (o.nl > o.lean.length ? `<br>ほか ${o.nl - o.lean.length} 件` : '') : '合格（全ルール証明）'}</td></tr>`).join('');
+$('f2').textContent = e2.no_shield.faults;
+const rows2 = [['シールドなし', e2.no_shield], ['シールドあり（初期位置なし）', e2.shield], ['シールドあり（初期位置を通知）', e2.shield_seeded]];
+$('e2t').tBodies[0].innerHTML = rows2.map(([n, r]) => `<tr><td>${n}</td><td class="n">${r.unsafe_executed}</td><td class="n">${r.unsafe_by_rule['site-workspace-box']}</td><td class="n">${r.unsafe_by_rule['site-max-step']}</td><td class="n">${r.blocked}</td><td class="n">${r.blocked_safe}</td><td class="n">${r.agree}/${r.commands}</td></tr>`).join('');
+$('lat').textContent = `モニタの判定時間（Python からのプロセス間通信込み、${e2.latency_ms.n.toLocaleString()} 回）: 中央値 ${e2.latency_ms.median.toFixed(3)} ms、95 パーセンタイル ${e2.latency_ms.p95.toFixed(3)} ms、最大 ${e2.latency_ms.max.toFixed(3)} ms。「うち…」の列は両方のルールに違反する指令を重複して数えている。一致数の不一致はすべて、初期位置がないために最初の指令のステップ違反を判定できなかったもの。`;
+const conds = [['baseline', '学習なし', 'var(--mut)'], ['learning', '学習（全成功例）', 'var(--fb)'], ['learning_window', '学習（直近 20 件）', 'var(--sl)']];
+const col = {C: 'var(--red)', P: 'var(--sl)', F: 'var(--fb)'};
+$('tl').innerHTML = `<div></div><div class="marks"><span style="left:30%">30: ビン 1 に治具</span><span class="r" style="left:70%">70: ビン 4 の治具撤去<br>遠隔操作の成功例 3 件</span></div>` +
+  conds.map(([k, n]) => `<div>${n}<br><span class="note">衝突 ${e3[k].counts.collision}、代替 ${e3[k].counts.success_fallback}</span></div><div class="cells">${
+    [...e3[k].seq].map((c, i) => `<i style="background:${col[c]}" title="エピソード ${i} ビン ${e3[k].bins[i]}"></i>`).join('')}</div>`).join('');
+const kindJa = {candidate: '候補を生成', approved: '承認（模擬）', retired: '削除（模擬）'};
+$('e3ev').tBodies[0].innerHTML = e3.learning_window.events.map(ev => `<tr><td class="n">${ev.episode}</td><td>${kindJa[ev.kind]}${
+  ev.verdict ? `：Lean ${ev.verdict === 'accept' ? '採用' : '棄却'}` : ''}</td><td><code>${esc(ev.rule)}</code></td><td>${esc(ev.description || '')}${
+  ev.reason ? `<br><span class="note">理由: ${esc(ev.reason)}</span>` : ''}</td></tr>`).join('');
+const rej = e3.learning.events.filter(e => e.verdict === 'reject');
+$('mt').textContent = `全成功例を使う条件では、ビン 1 の候補が ${rej.length} 回作られ、すべて Lean が「既知の成功トレースを拒否する」（${rej[0] ? rej[0].reasons.join(', ') : ''}）として棄却した。1 回の候補生成と Lean 検査にかかる時間は約 ${(e3.learning.events[0].seconds * 1000).toFixed(0)} ms。`;
+const short = {baseline: '学習なし', learning: '全成功例', learning_window: '直近20件'};
+const s = $('cum'); const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.appendChild(sv);
+const draw = () => {
+  const W = s.clientWidth, H = s.clientHeight, m = {l: 36, r: W < 520 ? 92 : 150, t: 14, b: 34};
+  const ymax = Math.max(...conds.map(([k]) => e3[k].counts.collision));
+  const X = i => m.l + (W - m.l - m.r) * i / 100, Y = v => H - m.b - (H - m.t - m.b) * v / ymax;
+  let g = `<rect x="${X(30)}" y="${m.t}" width="${X(100) - X(30)}" height="${H - m.t - m.b}" fill="var(--red)" opacity=".05"/>`;
+  g += `<rect x="${X(0)}" y="${m.t}" width="${X(70) - X(0)}" height="${H - m.t - m.b}" fill="var(--red)" opacity=".05"/>`;
+  for (let v = 0; v <= ymax; v += 5) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (const t of [0, 30, 70, 100]) g += `<text x="${X(t)}" y="${H - 12}" text-anchor="middle">${t}</text>`;
+  g += `<text x="${(m.l + W - m.r) / 2}" y="${H - 0}" text-anchor="middle" font-size="12">エピソード</text>`;
+  const ends = [];
+  for (const [k, n, c] of conds) {
+    let acc = 0; const pts = [[X(0), Y(0)]];
+    [...e3[k].seq].forEach((ch, i) => { if (ch === 'C') acc++; pts.push([X(i + 1), Y(acc)]); });
+    g += `<polyline fill="none" stroke="${c}" stroke-width="${k === 'learning_window' ? 3 : 2}" points="${pts.map(p => p.join(',')).join(' ')}"/>`;
+    ends.push([Y(acc), `${acc} ${W < 520 ? short[k] : n}`, c]);
+  }
+  ends.sort((a, b) => a[0] - b[0]); for (let i = 1; i < ends.length; i++) ends[i][0] = Math.max(ends[i][0], ends[i - 1][0] + 16);
+  for (const [y, t] of ends) g += `<text x="${W - m.r + 8}" y="${y + 4}">${esc(t)}</text>`;
+  sv.innerHTML = g;
+};
+const ro = new ResizeObserver(draw); ro.observe(s);
+}
+</script>
+</body>
+</html>

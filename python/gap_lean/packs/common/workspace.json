@@ -1,0 +1,18 @@
+{
+  "id": "common/workspace",
+  "status": "core",
+  "description": "指令位置は作業空間（params.workspace の箱）内に限る",
+  "scope": "both",
+  "formula": {
+    "implies": [
+      {
+        "hasPose": true
+      },
+      {
+        "poseIn": {
+          "param": "workspace"
+        }
+      }
+    ]
+  }
+}

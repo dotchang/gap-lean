@@ -1,0 +1,20 @@
+{
+  "id": "mobile/keep-out-zones",
+  "status": "core",
+  "description": "目標位置は立入禁止領域（params.keep_out の箱のリスト）に入らない",
+  "scope": "both",
+  "formula": {
+    "implies": [
+      {
+        "hasPose": true
+      },
+      {
+        "not": {
+          "poseInAny": {
+            "param": "keep_out"
+          }
+        }
+      }
+    ]
+  }
+}

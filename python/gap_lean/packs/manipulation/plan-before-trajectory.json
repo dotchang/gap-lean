@@ -1,0 +1,18 @@
+{
+  "id": "manipulation/plan-before-trajectory",
+  "status": "core",
+  "description": "軌道実行（execute_plan）は、同じサブグラフ訪問内で衝突考慮プランナ（plan）が計画した後に限る",
+  "scope": "runtime",
+  "formula": {
+    "implies": [
+      {
+        "group": "execute_plan"
+      },
+      {
+        "sinceEnter": {
+          "group": "plan"
+        }
+      }
+    ]
+  }
+}

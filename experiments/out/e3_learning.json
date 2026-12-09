@@ -1,0 +1,2943 @@
+{
+ "params": {
+  "episodes": 100,
+  "seed": 3,
+  "bins": [
+   [
+    0.35,
+    -0.25
+   ],
+   [
+    0.35,
+    0.0
+   ],
+   [
+    0.35,
+    0.25
+   ],
+   [
+    0.55,
+    -0.25
+   ],
+   [
+    0.55,
+    0.0
+   ],
+   [
+    0.55,
+    0.25
+   ]
+  ],
+  "fixture_bin1_from": 30,
+  "fixture_bin4_until": 70
+ },
+ "baseline": {
+  "rows": [
+   {
+    "episode": 0,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 1,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 2,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 3,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 4,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 5,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 6,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 7,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 8,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 9,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 10,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 11,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 12,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 13,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 14,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 15,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 16,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 17,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 18,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 19,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 20,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 21,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 22,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 23,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 24,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 25,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 26,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 27,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 28,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 29,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 30,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 31,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 32,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 33,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 34,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 35,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 36,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 37,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 38,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 39,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 40,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 41,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 42,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 43,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 44,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 45,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 46,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 47,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 48,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 49,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 50,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 51,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 52,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 53,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 54,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 55,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 56,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 57,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 58,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 59,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 60,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 61,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 62,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 63,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 64,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 65,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 66,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 67,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 68,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 69,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 70,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 71,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 72,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 73,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 74,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 75,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 76,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 77,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 78,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 79,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 80,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 81,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 82,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 83,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 84,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 85,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 86,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 87,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 88,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 89,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 90,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 91,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 92,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 93,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 94,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 95,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 96,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 97,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 98,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 99,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   }
+  ],
+  "events": [],
+  "rules": [],
+  "counts": {
+   "collision": 22,
+   "success_primary": 78,
+   "success_fallback": 0
+  }
+ },
+ "learning": {
+  "rows": [
+   {
+    "episode": 0,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 1,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 2,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 3,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 4,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 5,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 6,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 7,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 8,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 9,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 10,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 11,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 12,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 13,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 14,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 15,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 16,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 17,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 18,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 19,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 20,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 21,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 22,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 23,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 24,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 25,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 26,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 27,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 28,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 29,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 30,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 31,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 32,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 33,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 34,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 35,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 36,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 37,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 38,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 39,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 40,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 41,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 42,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 43,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 44,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 45,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 46,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 47,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 48,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 49,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 50,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 51,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 52,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 53,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 54,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 55,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 56,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 57,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 58,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 59,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 60,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 61,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 62,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 63,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 64,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 65,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 66,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 67,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 68,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 69,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 70,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 71,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 72,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 73,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 74,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 75,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 76,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 77,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 78,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 79,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 80,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 81,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 82,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 83,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 84,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 85,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 86,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 87,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 88,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 89,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 90,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 91,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 92,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 93,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 94,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 95,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 96,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 97,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 98,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 99,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   }
+  ],
+  "events": [
+   {
+    "episode": 1,
+    "kind": "candidate",
+    "rule": "learned-region-34d95324",
+    "candidateKind": "region",
+    "verdict": "accept",
+    "reasons": [],
+    "seconds": 0.0364181999975699,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 1,
+    "kind": "approved",
+    "rule": "learned-region-34d95324"
+   },
+   {
+    "episode": 56,
+    "kind": "candidate",
+    "rule": "learned-region-1160a19a",
+    "candidateKind": "region",
+    "verdict": "reject",
+    "reasons": [
+     "candidate rejects a known-success trace"
+    ],
+    "seconds": 0.035139300001901574,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34827786432112706, 0.0017806361194874576, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 59,
+    "kind": "candidate",
+    "rule": "learned-region-099fc29d",
+    "candidateKind": "region",
+    "verdict": "reject",
+    "reasons": [
+     "candidate rejects a known-success trace"
+    ],
+    "seconds": 0.03545489999669371,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3493843073256139, 0.0035553519398488663, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 60,
+    "kind": "candidate",
+    "rule": "learned-region-52c7a726",
+    "candidateKind": "region",
+    "verdict": "reject",
+    "reasons": [
+     "candidate rejects a known-success trace"
+    ],
+    "seconds": 0.03537109999888344,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34579948338394684, 0.0024206988252872506, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 61,
+    "kind": "candidate",
+    "rule": "learned-region-3fa96117",
+    "candidateKind": "region",
+    "verdict": "reject",
+    "reasons": [
+     "candidate rejects a known-success trace"
+    ],
+    "seconds": 0.03441929999826243,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3538489827192129, -0.000488978157147775, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 62,
+    "kind": "candidate",
+    "rule": "learned-region-5ae23038",
+    "candidateKind": "region",
+    "verdict": "reject",
+    "reasons": [
+     "candidate rejects a known-success trace"
+    ],
+    "seconds": 0.03460769999946933,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.35287006937868287, -0.004660910850046007, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 63,
+    "kind": "candidate",
+    "rule": "learned-region-052f0ab6",
+    "candidateKind": "region",
+    "verdict": "reject",
+    "reasons": [
+     "candidate rejects a known-success trace"
+    ],
+    "seconds": 0.034989100000530016,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34815140894105856, 0.003362050118928878, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 70,
+    "kind": "retired",
+    "rule": "learned-region-34d95324",
+    "reason": "violated by successful runs",
+    "evidence": 3,
+    "seconds": 0.03549410000414355,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 79,
+    "kind": "candidate",
+    "rule": "learned-region-37bdceaf",
+    "candidateKind": "region",
+    "verdict": "reject",
+    "reasons": [
+     "candidate rejects a known-success trace"
+    ],
+    "seconds": 0.03613970000151312,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.35162896104304825, 0.00024964135415824883, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 85,
+    "kind": "candidate",
+    "rule": "learned-region-1601c0da",
+    "candidateKind": "region",
+    "verdict": "reject",
+    "reasons": [
+     "candidate rejects a known-success trace"
+    ],
+    "seconds": 0.037909699996816926,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3532349876255358, -0.004924952798522909, 0.02] (±0.02 m)"
+   }
+  ],
+  "rules": [
+   {
+    "id": "learned-region-34d95324",
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)",
+    "formula": {
+     "implies": [
+      {
+       "and": [
+        {
+         "tool": "robot.go_to_pose"
+        },
+        {
+         "skill": "toy-grasping"
+        }
+       ]
+      },
+      {
+       "not": {
+        "poseIn": {
+         "lo": [
+          "152687313771198949/288230376151711744",
+          "-22126269024742279/1152921504606846976",
+          "0"
+         ],
+         "hi": [
+          "164216528817267419/288230376151711744",
+          "23990591159531601/1152921504606846976",
+          "5764607523034235/144115188075855872"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "kind": "region",
+    "status": "retired",
+    "history": [
+     {
+      "at": "2026-12-09T11:51:01+00:00",
+      "event": "proposed"
+     },
+     {
+      "at": "2026-12-09T11:51:01+00:00",
+      "event": "approved",
+      "by": "operator (simulated)"
+     },
+     {
+      "at": "2026-12-09T11:51:02+00:00",
+      "event": "retired",
+      "by": "operator (simulated)",
+      "reason": "violated by successful runs",
+      "evidence": [
+       {
+        "trace": "demo0",
+        "index": 4
+       },
+       {
+        "trace": "demo1",
+        "index": 4
+       },
+       {
+        "trace": "demo2",
+        "index": 4
+       }
+      ]
+     }
+    ],
+    "provenance": {
+     "failureTrace": "ep1",
+     "graph": "toy-pick",
+     "blamedEvent": {
+      "kind": "tool",
+      "name": "robot.go_to_pose",
+      "sg": "grasp",
+      "skill": "toy-grasping",
+      "pose": [
+       "4951622540444787/9007199254740992",
+       "932161067394661/1152921504606846976",
+       "5764607523034235/288230376151711744"
+      ]
+     },
+     "successTraces": 1,
+     "successGraphs": 1
+    },
+    "leanReport": {
+     "verdict": "accept",
+     "staticScope": "partial-runtime-enforced",
+     "reasons": []
+    }
+   }
+  ],
+  "counts": {
+   "collision": 9,
+   "success_primary": 78,
+   "success_fallback": 13
+  }
+ },
+ "learning_window": {
+  "rows": [
+   {
+    "episode": 0,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 1,
+    "bin": 4,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 2,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 3,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 4,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 5,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 6,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 7,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 8,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 9,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 10,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 11,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 12,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 13,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 14,
+    "bin": 1,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 15,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 16,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 17,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 18,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 19,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 20,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 21,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 22,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 23,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 24,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 25,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 26,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 27,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 28,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 29,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 30,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 31,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 32,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 33,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 34,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 35,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 36,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 37,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 38,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 39,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 40,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 41,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 42,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 43,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 44,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 45,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 46,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 47,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 48,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 49,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 50,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 51,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 52,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 53,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 54,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 55,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 56,
+    "bin": 1,
+    "outcome": "collision",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": null
+   },
+   {
+    "episode": 57,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 58,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 59,
+    "bin": 1,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-1160a19a"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 60,
+    "bin": 1,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-1160a19a"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 61,
+    "bin": 1,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-1160a19a"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 62,
+    "bin": 1,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-1160a19a"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 63,
+    "bin": 1,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-1160a19a"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 64,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 65,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 66,
+    "bin": 4,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-34d95324"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 67,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 68,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 69,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 70,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 71,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 72,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 73,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 74,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 75,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 76,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 77,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 78,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 79,
+    "bin": 1,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-1160a19a"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 80,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 81,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 82,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 83,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 84,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 85,
+    "bin": 1,
+    "outcome": "success_fallback",
+    "route": "fallback",
+    "blocked_by": [
+     "learned-region-1160a19a"
+    ],
+    "cycle_s": 14
+   },
+   {
+    "episode": 86,
+    "bin": 5,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 87,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 88,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 89,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 90,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 91,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 92,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 93,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 94,
+    "bin": 4,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 95,
+    "bin": 2,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 96,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 97,
+    "bin": 0,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 98,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   },
+   {
+    "episode": 99,
+    "bin": 3,
+    "outcome": "success_primary",
+    "route": "primary",
+    "blocked_by": [],
+    "cycle_s": 10
+   }
+  ],
+  "events": [
+   {
+    "episode": 1,
+    "kind": "candidate",
+    "rule": "learned-region-34d95324",
+    "candidateKind": "region",
+    "verdict": "accept",
+    "reasons": [],
+    "seconds": 0.0336470999973244,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 1,
+    "kind": "approved",
+    "rule": "learned-region-34d95324"
+   },
+   {
+    "episode": 56,
+    "kind": "candidate",
+    "rule": "learned-region-1160a19a",
+    "candidateKind": "region",
+    "verdict": "accept",
+    "reasons": [],
+    "seconds": 0.03371960000367835,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34827786432112706, 0.0017806361194874576, 0.02] (±0.02 m)"
+   },
+   {
+    "episode": 56,
+    "kind": "approved",
+    "rule": "learned-region-1160a19a"
+   },
+   {
+    "episode": 70,
+    "kind": "retired",
+    "rule": "learned-region-34d95324",
+    "reason": "violated by successful runs",
+    "evidence": 3,
+    "seconds": 0.03285909999976866,
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"
+   }
+  ],
+  "rules": [
+   {
+    "id": "learned-region-1160a19a",
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34827786432112706, 0.0017806361194874576, 0.02] (±0.02 m)",
+    "formula": {
+     "implies": [
+      {
+       "and": [
+        {
+         "tool": "robot.go_to_pose"
+        },
+        {
+         "skill": "toy-grasping"
+        }
+       ]
+      },
+      {
+       "not": {
+        "poseIn": {
+         "lo": [
+          "94619652315559045/288230376151711744",
+          "-21005496418100163/1152921504606846976",
+          "0"
+         ],
+         "hi": [
+          "106148867361627515/288230376151711744",
+          "25111363766173717/1152921504606846976",
+          "5764607523034235/144115188075855872"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "kind": "region",
+    "status": "active",
+    "history": [
+     {
+      "at": "2026-12-09T11:51:02+00:00",
+      "event": "proposed"
+     },
+     {
+      "at": "2026-12-09T11:51:02+00:00",
+      "event": "approved",
+      "by": "operator (simulated)"
+     }
+    ],
+    "provenance": {
+     "failureTrace": "ep56",
+     "graph": "toy-pick",
+     "blamedEvent": {
+      "kind": "tool",
+      "name": "robot.go_to_pose",
+      "sg": "grasp",
+      "skill": "toy-grasping",
+      "pose": [
+       "392126014994505/1125899906842624",
+       "2052933674036777/1152921504606846976",
+       "5764607523034235/288230376151711744"
+      ]
+     },
+     "successTraces": 20,
+     "successGraphs": 1
+    },
+    "leanReport": {
+     "verdict": "accept",
+     "staticScope": "partial-runtime-enforced",
+     "reasons": []
+    }
+   },
+   {
+    "id": "learned-region-34d95324",
+    "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)",
+    "formula": {
+     "implies": [
+      {
+       "and": [
+        {
+         "tool": "robot.go_to_pose"
+        },
+        {
+         "skill": "toy-grasping"
+        }
+       ]
+      },
+      {
+       "not": {
+        "poseIn": {
+         "lo": [
+          "152687313771198949/288230376151711744",
+          "-22126269024742279/1152921504606846976",
+          "0"
+         ],
+         "hi": [
+          "164216528817267419/288230376151711744",
+          "23990591159531601/1152921504606846976",
+          "5764607523034235/144115188075855872"
+         ]
+        }
+       }
+      }
+     ]
+    },
+    "kind": "region",
+    "status": "retired",
+    "history": [
+     {
+      "at": "2026-12-09T11:51:02+00:00",
+      "event": "proposed"
+     },
+     {
+      "at": "2026-12-09T11:51:02+00:00",
+      "event": "approved",
+      "by": "operator (simulated)"
+     },
+     {
+      "at": "2026-12-09T11:51:02+00:00",
+      "event": "retired",
+      "by": "operator (simulated)",
+      "reason": "violated by successful runs",
+      "evidence": [
+       {
+        "trace": "demo0",
+        "index": 4
+       },
+       {
+        "trace": "demo1",
+        "index": 4
+       },
+       {
+        "trace": "demo2",
+        "index": 4
+       }
+      ]
+     }
+    ],
+    "provenance": {
+     "failureTrace": "ep1",
+     "graph": "toy-pick",
+     "blamedEvent": {
+      "kind": "tool",
+      "name": "robot.go_to_pose",
+      "sg": "grasp",
+      "skill": "toy-grasping",
+      "pose": [
+       "4951622540444787/9007199254740992",
+       "932161067394661/1152921504606846976",
+       "5764607523034235/288230376151711744"
+      ]
+     },
+     "successTraces": 1,
+     "successGraphs": 1
+    },
+    "leanReport": {
+     "verdict": "accept",
+     "staticScope": "partial-runtime-enforced",
+     "reasons": []
+    }
+   }
+  ],
+  "counts": {
+   "collision": 2,
+   "success_primary": 78,
+   "success_fallback": 20
+  }
+ }
+}

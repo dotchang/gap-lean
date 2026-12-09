@@ -1,0 +1,729 @@
+{
+ "e1": {
+  "ops": {
+   "drop_error_route": {
+    "label": "on_error の遷移先を削除",
+    "n": 24,
+    "gap": 0,
+    "lean": 24,
+    "codes": {
+     "LN2": 24,
+     "LN3": 24
+    },
+    "graphs": 5
+   },
+   "strip_release": {
+    "label": "失敗終了の recovery から open_gripper を削除",
+    "n": 5,
+    "gap": 0,
+    "lean": 5,
+    "codes": {
+     "LN1 core-failure-releases-gripper": 5
+    },
+    "graphs": 5
+   },
+   "foreign_tool": {
+    "label": "スキルの allowed_tools 外のツールを挿入",
+    "n": 14,
+    "gap": 0,
+    "lean": 14,
+    "codes": {
+     "LN1 skill-allowed-tools:perceiving-objects": 6,
+     "LN1 skill-allowed-tools:grasping-direct-ik": 2,
+     "LN1 skill-allowed-tools:transporting-objects": 3,
+     "LN1 skill-allowed-tools:perceiving-objects-oneshot": 3
+    },
+    "graphs": 5
+   },
+   "motion_first": {
+    "label": "観測より前に go_to_pose を挿入",
+    "n": 5,
+    "gap": 0,
+    "lean": 5,
+    "codes": {
+     "LN1 core-sense-before-motion": 5,
+     "LN1 skill-allowed-tools:perceiving-objects": 3
+    },
+    "graphs": 5
+   },
+   "dangling_edge": {
+    "label": "（対照）存在しないノードへの辺を追加",
+    "n": 5,
+    "gap": 5,
+    "lean": 5,
+    "codes": {},
+    "graphs": 5
+   },
+   "out_of_workspace": {
+    "label": "作業空間外 (z=2.0 m) への go_to_pose を挿入",
+    "n": 2,
+    "gap": 0,
+    "lean": 2,
+    "codes": {
+     "LN1 site-workspace-box": 2
+    },
+    "graphs": 1
+   }
+  },
+  "orig": [
+   {
+    "g": "libero_quickstart/graph",
+    "gap": 0,
+    "lean": [],
+    "nl": 0,
+    "s": 0.101
+   },
+   {
+    "g": "libero_quickstart/graph_planner",
+    "gap": 0,
+    "lean": [],
+    "nl": 0,
+    "s": 0.096
+   },
+   {
+    "g": "real_franka_pick_place/graph",
+    "gap": 0,
+    "lean": [],
+    "nl": 0,
+    "s": 0.097
+   },
+   {
+    "g": "steered_policy/graph_grasp",
+    "gap": 0,
+    "lean": [],
+    "nl": 0,
+    "s": 0.081
+   },
+   {
+    "g": "steered_policy/graph_loop",
+    "gap": 0,
+    "lean": [],
+    "nl": 0,
+    "s": 0.077
+   },
+   {
+    "g": "cable_ur/graph",
+    "gap": 0,
+    "lean": [
+     "[LN1] rule core-failure-releases-gripper violated"
+    ],
+    "nl": 1,
+    "s": 0.083
+   },
+   {
+    "g": "grocery_fulfillment/sample_generated_graph",
+    "gap": 0,
+    "lean": [
+     "[LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+     "[LN2] exit label 'not_found' has no route in the top-level conditional_edges",
+     "[LN2] exit label 'failed' has no route in the top-level conditional_edges"
+    ],
+    "nl": 5,
+    "s": 0.093
+   },
+   {
+    "g": "grocery_packing/packing_graph",
+    "gap": 0,
+    "lean": [
+     "[LN1] rule skill-allowed-tools:perceiving-objects violated"
+    ],
+    "nl": 1,
+    "s": 0.094
+   }
+  ],
+  "sec_median": 0.11450820000027306,
+  "sec_max": 0.1347135000032722,
+  "n": 55
+ },
+ "e2": {
+  "params": {
+   "episodes": 300,
+   "p_fault": 0.06,
+   "seed": 7,
+   "box": [
+    [
+     -1.0,
+     -1.0,
+     -0.05
+    ],
+    [
+     1.0,
+     1.0,
+     1.6
+    ]
+   ],
+   "max_step": 0.6
+  },
+  "no_shield": {
+   "commands": 2488,
+   "faults": 172,
+   "unsafe_executed": 287,
+   "unsafe_by_rule": {
+    "site-workspace-box": 128,
+    "site-max-step": 285
+   },
+   "blocked": 0,
+   "blocked_safe": 0,
+   "agree": 2477,
+   "episodes_with_unsafe": 133
+  },
+  "shield": {
+   "commands": 2488,
+   "faults": 172,
+   "unsafe_executed": 2,
+   "unsafe_by_rule": {
+    "site-workspace-box": 0,
+    "site-max-step": 2
+   },
+   "blocked": 175,
+   "blocked_safe": 0,
+   "agree": 2477,
+   "episodes_with_unsafe": 2
+  },
+  "shield_seeded": {
+   "commands": 2488,
+   "faults": 172,
+   "unsafe_executed": 0,
+   "unsafe_by_rule": {
+    "site-workspace-box": 0,
+    "site-max-step": 0
+   },
+   "blocked": 163,
+   "blocked_safe": 0,
+   "agree": 2488,
+   "episodes_with_unsafe": 0
+  },
+  "latency_ms": {
+   "median": 0.06430000212276354,
+   "p95": 0.15279999934136868,
+   "max": 0.31209999724524096,
+   "n": 7464
+  }
+ },
+ "e3": {
+  "params": {
+   "episodes": 100,
+   "seed": 3,
+   "bins": [
+    [
+     0.35,
+     -0.25
+    ],
+    [
+     0.35,
+     0.0
+    ],
+    [
+     0.35,
+     0.25
+    ],
+    [
+     0.55,
+     -0.25
+    ],
+    [
+     0.55,
+     0.0
+    ],
+    [
+     0.55,
+     0.25
+    ]
+   ],
+   "fixture_bin1_from": 30,
+   "fixture_bin4_until": 70
+  },
+  "baseline": {
+   "counts": {
+    "collision": 22,
+    "success_primary": 78,
+    "success_fallback": 0
+   },
+   "seq": "PCCPPPPCPPPPPPPPPCCPPPCPPPPPPPCCPPPPPPPCCPPPPPPPPPPPPPCCCPPCCCCCCPCPPPPPPPPPPPPCPPPPPCPPPPPPPPPPPPPP",
+   "bins": [
+    1,
+    4,
+    4,
+    2,
+    5,
+    3,
+    1,
+    4,
+    0,
+    0,
+    2,
+    3,
+    3,
+    1,
+    1,
+    5,
+    2,
+    4,
+    4,
+    0,
+    5,
+    2,
+    4,
+    5,
+    2,
+    5,
+    0,
+    2,
+    0,
+    0,
+    4,
+    4,
+    0,
+    0,
+    2,
+    0,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    2,
+    0,
+    2,
+    5,
+    2,
+    2,
+    3,
+    5,
+    5,
+    2,
+    2,
+    3,
+    4,
+    4,
+    1,
+    5,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    4,
+    5,
+    4,
+    2,
+    2,
+    3,
+    4,
+    5,
+    5,
+    4,
+    0,
+    0,
+    5,
+    3,
+    5,
+    1,
+    3,
+    0,
+    4,
+    2,
+    0,
+    1,
+    5,
+    2,
+    4,
+    0,
+    0,
+    0,
+    4,
+    0,
+    4,
+    2,
+    0,
+    0,
+    3,
+    3
+   ],
+   "events": []
+  },
+  "learning": {
+   "counts": {
+    "collision": 9,
+    "success_primary": 78,
+    "success_fallback": 13
+   },
+   "seq": "PCFPPPPFPPPPPPPPPFFPPPFPPPPPPPFFPPPPPPPFFPPPPPPPPPPPPPFFCPPCCCCCFPFPPPPPPPPPPPPCPPPPPCPPPPPPPPPPPPPP",
+   "bins": [
+    1,
+    4,
+    4,
+    2,
+    5,
+    3,
+    1,
+    4,
+    0,
+    0,
+    2,
+    3,
+    3,
+    1,
+    1,
+    5,
+    2,
+    4,
+    4,
+    0,
+    5,
+    2,
+    4,
+    5,
+    2,
+    5,
+    0,
+    2,
+    0,
+    0,
+    4,
+    4,
+    0,
+    0,
+    2,
+    0,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    2,
+    0,
+    2,
+    5,
+    2,
+    2,
+    3,
+    5,
+    5,
+    2,
+    2,
+    3,
+    4,
+    4,
+    1,
+    5,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    4,
+    5,
+    4,
+    2,
+    2,
+    3,
+    4,
+    5,
+    5,
+    4,
+    0,
+    0,
+    5,
+    3,
+    5,
+    1,
+    3,
+    0,
+    4,
+    2,
+    0,
+    1,
+    5,
+    2,
+    4,
+    0,
+    0,
+    0,
+    4,
+    0,
+    4,
+    2,
+    0,
+    0,
+    3,
+    3
+   ],
+   "events": [
+    {
+     "episode": 1,
+     "kind": "candidate",
+     "rule": "learned-region-34d95324",
+     "candidateKind": "region",
+     "verdict": "accept",
+     "reasons": [],
+     "seconds": 0.03666509999311529,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 1,
+     "kind": "approved",
+     "rule": "learned-region-34d95324"
+    },
+    {
+     "episode": 56,
+     "kind": "candidate",
+     "rule": "learned-region-1160a19a",
+     "candidateKind": "region",
+     "verdict": "reject",
+     "reasons": [
+      "candidate rejects a known-success trace"
+     ],
+     "seconds": 0.03419739999662852,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34827786432112706, 0.0017806361194874576, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 59,
+     "kind": "candidate",
+     "rule": "learned-region-099fc29d",
+     "candidateKind": "region",
+     "verdict": "reject",
+     "reasons": [
+      "candidate rejects a known-success trace"
+     ],
+     "seconds": 0.03318409999337746,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3493843073256139, 0.0035553519398488663, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 60,
+     "kind": "candidate",
+     "rule": "learned-region-52c7a726",
+     "candidateKind": "region",
+     "verdict": "reject",
+     "reasons": [
+      "candidate rejects a known-success trace"
+     ],
+     "seconds": 0.036068100002012216,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34579948338394684, 0.0024206988252872506, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 61,
+     "kind": "candidate",
+     "rule": "learned-region-3fa96117",
+     "candidateKind": "region",
+     "verdict": "reject",
+     "reasons": [
+      "candidate rejects a known-success trace"
+     ],
+     "seconds": 0.03538790000311565,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3538489827192129, -0.000488978157147775, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 62,
+     "kind": "candidate",
+     "rule": "learned-region-5ae23038",
+     "candidateKind": "region",
+     "verdict": "reject",
+     "reasons": [
+      "candidate rejects a known-success trace"
+     ],
+     "seconds": 0.03390130000479985,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.35287006937868287, -0.004660910850046007, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 63,
+     "kind": "candidate",
+     "rule": "learned-region-052f0ab6",
+     "candidateKind": "region",
+     "verdict": "reject",
+     "reasons": [
+      "candidate rejects a known-success trace"
+     ],
+     "seconds": 0.03336180000042077,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34815140894105856, 0.003362050118928878, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 70,
+     "kind": "retired",
+     "rule": "learned-region-34d95324",
+     "reason": "violated by successful runs",
+     "seconds": 0.03508489999512676,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 79,
+     "kind": "candidate",
+     "rule": "learned-region-37bdceaf",
+     "candidateKind": "region",
+     "verdict": "reject",
+     "reasons": [
+      "candidate rejects a known-success trace"
+     ],
+     "seconds": 0.03604720000294037,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.35162896104304825, 0.00024964135415824883, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 85,
+     "kind": "candidate",
+     "rule": "learned-region-1601c0da",
+     "candidateKind": "region",
+     "verdict": "reject",
+     "reasons": [
+      "candidate rejects a known-success trace"
+     ],
+     "seconds": 0.03436340000189375,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.3532349876255358, -0.004924952798522909, 0.02] (±0.02 m)"
+    }
+   ]
+  },
+  "learning_window": {
+   "counts": {
+    "collision": 2,
+    "success_primary": 78,
+    "success_fallback": 20
+   },
+   "seq": "PCFPPPPFPPPPPPPPPFFPPPFPPPPPPPFFPPPPPPPFFPPPPPPPPPPPPPFFCPPFFFFFFPFPPPPPPPPPPPPFPPPPPFPPPPPPPPPPPPPP",
+   "bins": [
+    1,
+    4,
+    4,
+    2,
+    5,
+    3,
+    1,
+    4,
+    0,
+    0,
+    2,
+    3,
+    3,
+    1,
+    1,
+    5,
+    2,
+    4,
+    4,
+    0,
+    5,
+    2,
+    4,
+    5,
+    2,
+    5,
+    0,
+    2,
+    0,
+    0,
+    4,
+    4,
+    0,
+    0,
+    2,
+    0,
+    2,
+    3,
+    3,
+    4,
+    4,
+    5,
+    2,
+    0,
+    2,
+    5,
+    2,
+    2,
+    3,
+    5,
+    5,
+    2,
+    2,
+    3,
+    4,
+    4,
+    1,
+    5,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    4,
+    5,
+    4,
+    2,
+    2,
+    3,
+    4,
+    5,
+    5,
+    4,
+    0,
+    0,
+    5,
+    3,
+    5,
+    1,
+    3,
+    0,
+    4,
+    2,
+    0,
+    1,
+    5,
+    2,
+    4,
+    0,
+    0,
+    0,
+    4,
+    0,
+    4,
+    2,
+    0,
+    0,
+    3,
+    3
+   ],
+   "events": [
+    {
+     "episode": 1,
+     "kind": "candidate",
+     "rule": "learned-region-34d95324",
+     "candidateKind": "region",
+     "verdict": "accept",
+     "reasons": [],
+     "seconds": 0.03267000000050757,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 1,
+     "kind": "approved",
+     "rule": "learned-region-34d95324"
+    },
+    {
+     "episode": 56,
+     "kind": "candidate",
+     "rule": "learned-region-1160a19a",
+     "candidateKind": "region",
+     "verdict": "accept",
+     "reasons": [],
+     "seconds": 0.03278670000145212,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.34827786432112706, 0.0017806361194874576, 0.02] (±0.02 m)"
+    },
+    {
+     "episode": 56,
+     "kind": "approved",
+     "rule": "learned-region-1160a19a"
+    },
+    {
+     "episode": 70,
+     "kind": "retired",
+     "rule": "learned-region-34d95324",
+     "reason": "violated by successful runs",
+     "seconds": 0.03142440000374336,
+     "description": "in skill 'toy-grasping', robot.go_to_pose must not target the region around [0.5497405353654713, 0.0008085208435005585, 0.02] (±0.02 m)"
+    }
+   ]
+  }
+ }
+}

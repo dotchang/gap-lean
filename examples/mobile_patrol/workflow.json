@@ -1,0 +1,253 @@
+{
+  "version": 3,
+  "meta": {
+    "name": "mobile_patrol",
+    "description": "localise, patrol two waypoints, dock (gap-lean mobile example)"
+  },
+  "nodes": {
+    "localize": {
+      "type": "subgraph",
+      "ref": "localize_sg"
+    },
+    "patrol": {
+      "type": "subgraph",
+      "ref": "patrol_sg"
+    },
+    "dock": {
+      "type": "subgraph",
+      "ref": "dock_sg"
+    },
+    "done": {
+      "type": "end",
+      "status": "success"
+    },
+    "abort": {
+      "type": "end",
+      "status": "failure",
+      "recovery": [
+        {
+          "tool": "base.stop",
+          "inputs": {}
+        }
+      ]
+    }
+  },
+  "edges": [
+    [
+      "START",
+      "localize"
+    ]
+  ],
+  "conditional_edges": {
+    "localize": {
+      "router_field": "exit",
+      "mapping": {
+        "localized": "patrol",
+        "lost": "abort"
+      }
+    },
+    "patrol": {
+      "router_field": "exit",
+      "mapping": {
+        "patrolled": "dock",
+        "blocked": "abort"
+      }
+    },
+    "dock": {
+      "router_field": "exit",
+      "mapping": {
+        "docked": "done",
+        "failed": "abort"
+      }
+    }
+  },
+  "subgraphs": {
+    "localize_sg": {
+      "skill": "localizing",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "pose": {
+          "type": "tool",
+          "tool": "base.get_pose",
+          "inputs": {}
+        },
+        "scan": {
+          "type": "tool",
+          "tool": "lidar.scan",
+          "inputs": {}
+        },
+        "localized": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "pose"
+        ],
+        [
+          "pose",
+          "scan"
+        ],
+        [
+          "scan",
+          "localized"
+        ],
+        [
+          "localized",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "localized"
+        ]
+      },
+      "on_error": "lost"
+    },
+    "patrol_sg": {
+      "skill": "navigating",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "wp1": {
+          "type": "tool",
+          "tool": "base.navigate_to",
+          "inputs": {
+            "goal": {
+              "x": 4.0,
+              "y": 2.0,
+              "yaw": 0.0
+            }
+          }
+        },
+        "wp2": {
+          "type": "tool",
+          "tool": "base.navigate_to",
+          "inputs": {
+            "goal": {
+              "x": 4.0,
+              "y": -3.0,
+              "yaw": 3.14
+            }
+          }
+        },
+        "patrolled": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "wp1"
+        ],
+        [
+          "wp1",
+          "wp2"
+        ],
+        [
+          "wp2",
+          "patrolled"
+        ],
+        [
+          "patrolled",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "patrolled"
+        ]
+      },
+      "on_error": "blocked"
+    },
+    "dock_sg": {
+      "skill": "docking",
+      "inputs": {},
+      "outputs": {},
+      "nodes": {
+        "approach": {
+          "type": "tool",
+          "tool": "base.navigate_to",
+          "inputs": {
+            "goal": {
+              "x": 0.5,
+              "y": 0.0,
+              "yaw": 3.14
+            }
+          }
+        },
+        "scan": {
+          "type": "tool",
+          "tool": "lidar.scan",
+          "inputs": {}
+        },
+        "creep": {
+          "type": "tool",
+          "tool": "base.set_velocity",
+          "inputs": {
+            "linear": -0.1,
+            "angular": 0.0,
+            "duration": 3.0
+          }
+        },
+        "stop": {
+          "type": "tool",
+          "tool": "base.stop",
+          "inputs": {}
+        },
+        "engage": {
+          "type": "tool",
+          "tool": "dock.engage",
+          "inputs": {}
+        },
+        "docked": {
+          "type": "noop"
+        }
+      },
+      "edges": [
+        [
+          "START",
+          "approach"
+        ],
+        [
+          "approach",
+          "scan"
+        ],
+        [
+          "scan",
+          "creep"
+        ],
+        [
+          "creep",
+          "stop"
+        ],
+        [
+          "stop",
+          "engage"
+        ],
+        [
+          "engage",
+          "docked"
+        ],
+        [
+          "docked",
+          "END"
+        ]
+      ],
+      "conditional_edges": {},
+      "exit": {
+        "router_field": null,
+        "success_values": [
+          "docked"
+        ]
+      },
+      "on_error": "failed"
+    }
+  }
+}

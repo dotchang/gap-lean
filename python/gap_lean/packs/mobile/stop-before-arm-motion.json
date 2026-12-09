@@ -1,0 +1,36 @@
+{
+  "id": "mobile/stop-before-arm-motion",
+  "status": "core",
+  "description": "モバイルマニピュレータ: 台車を速度指令で動かした後は、停止（base_stop）してからでないと腕を動かさない（arm_motion）",
+  "scope": "both",
+  "formula": {
+    "implies": [
+      {
+        "group": "arm_motion"
+      },
+      {
+        "or": [
+          {
+            "not": {
+              "once": {
+                "group": "base_motion"
+              }
+            }
+          },
+          {
+            "since": [
+              {
+                "not": {
+                  "group": "base_motion"
+                }
+              },
+              {
+                "group": "base_stop"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

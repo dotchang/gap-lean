@@ -1,0 +1,32 @@
+{
+  "id": "common/failure-runs-fail-safe",
+  "status": "core",
+  "description": "失敗で終了するときは、最後のサブグラフを出た後の recovery で必ず安全化動作（fail_safe：グリッパ開放・停止など）を行う",
+  "scope": "static",
+  "formula": {
+    "implies": [
+      {
+        "and": [
+          {
+            "kind": "finish"
+          },
+          {
+            "label": "failure"
+          }
+        ]
+      },
+      {
+        "since": [
+          {
+            "not": {
+              "kind": "exit"
+            }
+          },
+          {
+            "group": "fail_safe"
+          }
+        ]
+      }
+    ]
+  }
+}

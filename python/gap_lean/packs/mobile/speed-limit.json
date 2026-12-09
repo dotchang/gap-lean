@@ -1,0 +1,22 @@
+{
+  "id": "mobile/speed-limit",
+  "status": "core",
+  "description": "並進速度（qty speed）は params.max_speed 以下",
+  "scope": "both",
+  "formula": {
+    "implies": [
+      {
+        "hasQty": "speed"
+      },
+      {
+        "qtyIn": {
+          "name": "speed",
+          "lo": 0,
+          "hi": {
+            "param": "max_speed"
+          }
+        }
+      }
+    ]
+  }
+}

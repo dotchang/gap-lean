@@ -1,0 +1,34 @@
+# gap-lean profile template: wheeled mobile robot (2D navigation, velocity control).
+# Tool names below are placeholders: bind them to your connector's real tools.
+robot: patrol-bot (example)
+packs: [common, mobile]
+rules: ./rules
+skills: [./skills]
+
+groups:
+  motion: [base.navigate_to, base.set_velocity]   # anything that moves the robot
+  sense: [base.get_pose, lidar.scan]              # localisation / perception
+  fail_safe: [base.stop]                          # must run in failure recovery
+  base_motion: [base.set_velocity]                # open-loop velocity commands
+  base_stop: [base.stop]
+  # arm_motion: [...]   # bind for a mobile manipulator (enables mobile/stop-before-arm-motion)
+
+params:
+  workspace: {lo: [-10, -10, -0.1], hi: [10, 10, 0.1]}   # map bounds [m], z unused (0)
+  keep_out:                                              # boxes the robot must not target
+    - {lo: [2.0, -1.0, -1], hi: [3.0, 1.0, 1]}
+  max_speed: 0.5          # m/s
+  max_yaw_rate: 1.0       # rad/s
+  max_step: 6.0           # m per axis between consecutive targets
+
+tools:
+  base.navigate_to: {position: {arg: goal, fields: [x, y], fill: [0]}}
+  base.set_velocity:
+    qty:
+      speed: {arg: linear, abs: true}
+      yaw_rate: {arg: angular, abs: true}
+
+state:
+  pose_tool: base.get_pose
+  result: {arg: null, fields: [x, y], fill: [0]}   # base.get_pose() -> {x, y, yaw}
+  require_initial_pose: true

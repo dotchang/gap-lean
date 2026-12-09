@@ -1,0 +1,10 @@
+lean/.lake/
+__pycache__/
+*.pyc
+.venv/
+python/.venv/
+*.egg-info/
+.pytest_cache/
+.hypothesis/
+vendor/
+rules/stats.json

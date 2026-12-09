@@ -1,0 +1,27 @@
+# gap-lean profile for the GaP examples in vendor/ (Franka / LIBERO manipulation,
+# open-robot-skills). Copy profiles/manipulation.yaml or profiles/mobile.yaml to
+# start a new project.
+robot: gap-franka-libero
+packs: [common, manipulation]
+rules: ./rules                       # core/ (project constitution) + learned/
+skills: [./vendor/open-robot-skills/skills]
+
+groups:
+  motion: [robot.go_to_pose*, robot.move_to_pose, robot.execute_trajectory]
+  sense: [robot.get_observation, robot.get_ee_pose]
+  fail_safe: [robot.open_gripper]
+  plan: [curobo.*]
+  execute_plan: [robot.execute_trajectory]
+
+params:
+  # robot world frame [m]; adjust to the installation
+  workspace: {lo: [-1.0, -1.0, -0.05], hi: [1.0, 1.0, 1.6]}
+  max_step: "3/5"
+  # max_grip_force: unbound -> manipulation/grip-force-limit is reported as disabled
+
+tools:
+  "*": {position: {arg: [pose, target_pose, goal_pose]}}
+
+state:
+  pose_tool: robot.get_ee_pose      # its result updates the shield's known pose
+  require_initial_pose: false       # true on hardware: block motion until the pose is known

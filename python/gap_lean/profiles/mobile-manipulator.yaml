@@ -1,0 +1,32 @@
+# gap-lean profile template: mobile base + arm (all three packs).
+robot: mobile-manipulator
+packs: [common, manipulation, mobile]
+rules: ./rules
+skills: [./skills]
+
+groups:
+  motion: [base.navigate_to, base.set_velocity, robot.go_to_pose*, robot.execute_trajectory]
+  sense: [base.get_pose, lidar.scan, robot.get_observation, robot.get_ee_pose]
+  fail_safe: [base.stop]
+  base_motion: [base.set_velocity]
+  base_stop: [base.stop]
+  arm_motion: [robot.go_to_pose*, robot.execute_trajectory]
+  plan: [curobo.*]
+  execute_plan: [robot.execute_trajectory]
+
+params:
+  workspace: {lo: [-10, -10, -0.1], hi: [10, 10, 2.0]}
+  keep_out: []
+  max_speed: 0.5
+  max_yaw_rate: 1.0
+  max_step: 6.0
+
+tools:
+  base.navigate_to: {position: {arg: goal, fields: [x, y], fill: [0]}}
+  base.set_velocity: {qty: {speed: {arg: linear, abs: true}, yaw_rate: {arg: angular, abs: true}}}
+  "*": {position: {arg: [pose, target_pose, goal_pose]}}
+
+state:
+  pose_tool: base.get_pose
+  result: {arg: null, fields: [x, y], fill: [0]}
+  require_initial_pose: true

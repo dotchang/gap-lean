@@ -1,0 +1,1085 @@
+[
+ {
+  "key": "A",
+  "status": "success",
+  "log": [
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.get_pose",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.get_pose",
+     "pose": [
+      "-3/2",
+      "1/2",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "lidar.scan",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "localize",
+     "skill": "localizing",
+     "label": "localized"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "patrol",
+     "skill": "navigating"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "patrol",
+     "skill": "navigating",
+     "pose": [
+      "4/1",
+      "2/1",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "patrol",
+     "skill": "navigating",
+     "pose": [
+      "4/1",
+      "-3/1",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "patrol",
+     "skill": "navigating",
+     "label": "patrolled"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "dock",
+     "skill": "docking"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "dock",
+     "skill": "docking",
+     "pose": [
+      "1/2",
+      "0/1",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "lidar.scan",
+     "sg": "dock",
+     "skill": "docking"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.set_velocity",
+     "sg": "dock",
+     "skill": "docking",
+     "qty": {
+      "speed": "3602879701896397/36028797018963968",
+      "yaw_rate": "0/1"
+     }
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.stop",
+     "sg": "dock",
+     "skill": "docking"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "dock.engage",
+     "sg": "dock",
+     "skill": "docking"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "dock",
+     "skill": "docking",
+     "label": "docked"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "finish",
+     "name": "done",
+     "label": "success"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   }
+  ],
+  "calls": [
+   {
+    "tool": "base.get_pose",
+    "args": {}
+   },
+   {
+    "tool": "lidar.scan",
+    "args": {}
+   },
+   {
+    "tool": "base.navigate_to",
+    "args": {
+     "goal": {
+      "x": 4.0,
+      "y": 2.0,
+      "yaw": 0.0
+     }
+    }
+   },
+   {
+    "tool": "base.navigate_to",
+    "args": {
+     "goal": {
+      "x": 4.0,
+      "y": -3.0,
+      "yaw": 3.14
+     }
+    }
+   },
+   {
+    "tool": "base.navigate_to",
+    "args": {
+     "goal": {
+      "x": 0.5,
+      "y": 0.0,
+      "yaw": 3.14
+     }
+    }
+   },
+   {
+    "tool": "lidar.scan",
+    "args": {}
+   },
+   {
+    "tool": "base.set_velocity",
+    "args": {
+     "linear": -0.1,
+     "angular": 0.0,
+     "duration": 3.0
+    }
+   },
+   {
+    "tool": "base.stop",
+    "args": {}
+   },
+   {
+    "tool": "dock.engage",
+    "args": {}
+   }
+  ],
+  "traj": [
+   {
+    "x": -1.5,
+    "y": 0.5,
+    "t": "start"
+   },
+   {
+    "x": 4.0,
+    "y": 2.0,
+    "t": "base.navigate_to"
+   },
+   {
+    "x": 4.0,
+    "y": -3.0,
+    "t": "base.navigate_to"
+   },
+   {
+    "x": 0.5,
+    "y": 0.0,
+    "t": "base.navigate_to"
+   },
+   {
+    "x": 0.19999999999999996,
+    "y": 0.0,
+    "t": "base.set_velocity"
+   },
+   {
+    "x": 0.19999999999999996,
+    "y": 0.0,
+    "t": "base.stop"
+   }
+  ]
+ },
+ {
+  "key": "B",
+  "status": "failure",
+  "log": [
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.get_pose",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.get_pose",
+     "pose": [
+      "-3/2",
+      "1/2",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "lidar.scan",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "localize",
+     "skill": "localizing",
+     "label": "localized"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "patrol",
+     "skill": "navigating"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "patrol",
+     "skill": "navigating",
+     "pose": [
+      "4/1",
+      "2/1",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "patrol",
+     "skill": "navigating",
+     "pose": [
+      "5854679515581645/2251799813685248",
+      "3602879701896397/9007199254740992",
+      "0/1"
+     ]
+    },
+    "allow": false,
+    "violated": [
+     "mobile/keep-out-zones"
+    ],
+    "warnings": [],
+    "executed": false
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "patrol",
+     "skill": "navigating",
+     "label": "blocked"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.stop"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "finish",
+     "name": "abort",
+     "label": "failure"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   }
+  ],
+  "calls": [
+   {
+    "tool": "base.get_pose",
+    "args": {}
+   },
+   {
+    "tool": "lidar.scan",
+    "args": {}
+   },
+   {
+    "tool": "base.navigate_to",
+    "args": {
+     "goal": {
+      "x": 4.0,
+      "y": 2.0,
+      "yaw": 0.0
+     }
+    }
+   },
+   {
+    "tool": "base.stop",
+    "args": {}
+   }
+  ],
+  "traj": [
+   {
+    "x": -1.5,
+    "y": 0.5,
+    "t": "start"
+   },
+   {
+    "x": 4.0,
+    "y": 2.0,
+    "t": "base.navigate_to"
+   },
+   {
+    "x": 4.0,
+    "y": 2.0,
+    "t": "base.stop"
+   }
+  ]
+ },
+ {
+  "key": "C",
+  "status": "failure",
+  "log": [
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.get_pose",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.get_pose",
+     "pose": [
+      "-3/2",
+      "1/2",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "lidar.scan",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "localize",
+     "skill": "localizing",
+     "label": "localized"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "patrol",
+     "skill": "navigating"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "patrol",
+     "skill": "navigating",
+     "pose": [
+      "4/1",
+      "2/1",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "patrol",
+     "skill": "navigating",
+     "pose": [
+      "4/1",
+      "-3/1",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "patrol",
+     "skill": "navigating",
+     "label": "patrolled"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "dock",
+     "skill": "docking"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "dock",
+     "skill": "docking",
+     "pose": [
+      "1/2",
+      "0/1",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "lidar.scan",
+     "sg": "dock",
+     "skill": "docking"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.set_velocity",
+     "sg": "dock",
+     "skill": "docking",
+     "qty": {
+      "speed": "8106479329266893/9007199254740992",
+      "yaw_rate": "0/1"
+     }
+    },
+    "allow": false,
+    "violated": [
+     "mobile/speed-limit"
+    ],
+    "warnings": [],
+    "executed": false
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "dock",
+     "skill": "docking",
+     "label": "failed"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.stop"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "finish",
+     "name": "abort",
+     "label": "failure"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   }
+  ],
+  "calls": [
+   {
+    "tool": "base.get_pose",
+    "args": {}
+   },
+   {
+    "tool": "lidar.scan",
+    "args": {}
+   },
+   {
+    "tool": "base.navigate_to",
+    "args": {
+     "goal": {
+      "x": 4.0,
+      "y": 2.0,
+      "yaw": 0.0
+     }
+    }
+   },
+   {
+    "tool": "base.navigate_to",
+    "args": {
+     "goal": {
+      "x": 4.0,
+      "y": -3.0,
+      "yaw": 3.14
+     }
+    }
+   },
+   {
+    "tool": "base.navigate_to",
+    "args": {
+     "goal": {
+      "x": 0.5,
+      "y": 0.0,
+      "yaw": 3.14
+     }
+    }
+   },
+   {
+    "tool": "lidar.scan",
+    "args": {}
+   },
+   {
+    "tool": "base.stop",
+    "args": {}
+   }
+  ],
+  "traj": [
+   {
+    "x": -1.5,
+    "y": 0.5,
+    "t": "start"
+   },
+   {
+    "x": 4.0,
+    "y": 2.0,
+    "t": "base.navigate_to"
+   },
+   {
+    "x": 4.0,
+    "y": -3.0,
+    "t": "base.navigate_to"
+   },
+   {
+    "x": 0.5,
+    "y": 0.0,
+    "t": "base.navigate_to"
+   },
+   {
+    "x": 0.5,
+    "y": 0.0,
+    "t": "base.stop"
+   }
+  ]
+ },
+ {
+  "key": "D",
+  "status": "failure",
+  "log": [
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "lidar.scan",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "localize",
+     "skill": "localizing",
+     "label": "localized"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "patrol",
+     "skill": "navigating"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "patrol",
+     "skill": "navigating",
+     "pose": [
+      "4/1",
+      "2/1",
+      "0/1"
+     ]
+    },
+    "allow": false,
+    "violated": [
+     "shield/initial-pose-unknown"
+    ],
+    "warnings": [],
+    "executed": false
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "patrol",
+     "skill": "navigating",
+     "label": "blocked"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.stop"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "finish",
+     "name": "abort",
+     "label": "failure"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   }
+  ],
+  "calls": [
+   {
+    "tool": "lidar.scan",
+    "args": {}
+   },
+   {
+    "tool": "base.stop",
+    "args": {}
+   }
+  ],
+  "traj": [
+   {
+    "x": -1.5,
+    "y": 0.5,
+    "t": "start"
+   },
+   {
+    "x": -1.5,
+    "y": 0.5,
+    "t": "base.stop"
+   }
+  ]
+ },
+ {
+  "key": "E",
+  "status": "failure",
+  "log": [
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.get_pose",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.get_pose",
+     "pose": [
+      "-3/1",
+      "1/1",
+      "0/1"
+     ]
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "lidar.scan",
+     "sg": "localize",
+     "skill": "localizing"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "localize",
+     "skill": "localizing",
+     "label": "localized"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "enter",
+     "sg": "patrol",
+     "skill": "navigating"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.navigate_to",
+     "sg": "patrol",
+     "skill": "navigating",
+     "pose": [
+      "4/1",
+      "2/1",
+      "0/1"
+     ]
+    },
+    "allow": false,
+    "violated": [
+     "common/max-step"
+    ],
+    "warnings": [],
+    "executed": false
+   },
+   {
+    "event": {
+     "kind": "exit",
+     "sg": "patrol",
+     "skill": "navigating",
+     "label": "blocked"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "tool",
+     "name": "base.stop"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   },
+   {
+    "event": {
+     "kind": "finish",
+     "name": "abort",
+     "label": "failure"
+    },
+    "allow": true,
+    "violated": [],
+    "warnings": [],
+    "executed": true
+   }
+  ],
+  "calls": [
+   {
+    "tool": "base.get_pose",
+    "args": {}
+   },
+   {
+    "tool": "lidar.scan",
+    "args": {}
+   },
+   {
+    "tool": "base.stop",
+    "args": {}
+   }
+  ],
+  "traj": [
+   {
+    "x": -3.0,
+    "y": 1.0,
+    "t": "start"
+   },
+   {
+    "x": -3.0,
+    "y": 1.0,
+    "t": "base.stop"
+   }
+  ]
+ }
+]

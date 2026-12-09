@@ -1,0 +1,11 @@
+{
+  "id": "common/max-step",
+  "status": "core",
+  "description": "連続する指令位置の変化は各軸 params.max_step 以内",
+  "scope": "runtime",
+  "formula": {
+    "stepWithin": {
+      "param": "max_step"
+    }
+  }
+}

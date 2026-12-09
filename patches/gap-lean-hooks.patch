@@ -1,0 +1,77 @@
+diff --git a/gap/runtime/executor.py b/gap/runtime/executor.py
+index a1a178e..e060cf7 100644
+--- a/gap/runtime/executor.py
++++ b/gap/runtime/executor.py
+@@ -231,6 +231,10 @@ class WorkflowExecutor:
+         # indices are 0-based per sg_name.
+         self.subgraph_exit_hook = subgraph_exit_hook
+         self._visit_counts: dict[str, int] = {}
++        # gap-lean: optional formal-rule event hook, called as
++        # hook(kind, **info) with kind in {"enter", "exit", "finish"}.
++        # Set by gap_lean.shield.Shield.attach(); None = zero overhead.
++        self.lean_event_hook: Callable[..., None] | None = None
+ 
+         # Cross-subgraph outputs: {subgraph_name: {output_name: value}}.
+         # Most-recent run wins.
+@@ -386,6 +390,8 @@ class WorkflowExecutor:
+             )
+         self.exit_status = node.status
+         self._run_recovery(terminal, node)
++        if self.lean_event_hook is not None:
++            self.lean_event_hook("finish", node=terminal, status=node.status)
+         self.trace.flush()
+         logger.info(
+             "DAG trace written to %s",
+@@ -742,6 +748,8 @@ class WorkflowExecutor:
+             )
+ 
+         logger.info("--- Subgraph '%s' ---", sg_name)
++        if self.lean_event_hook is not None:
++            self.lean_event_hook("enter", node=node_name, sg_def=sg_name)
+         try:
+             bound_inputs = self._bind_subgraph_inputs(
+                 sg_name, sg, node, parent_scope,
+@@ -855,6 +863,10 @@ class WorkflowExecutor:
+         # The subgraph node's "result" is the bound outputs plus the exit
+         # condition under a reserved key. Top-level conditional_edges on
+         # the subgraph node read `_exit` to dispatch.
++        if self.lean_event_hook is not None:
++            self.lean_event_hook(
++                "exit", node=node_name, sg_def=sg_name, label=exit_value,
++            )
+         return {**bound_outputs, "_exit": exit_value}
+ 
+     def _run_validate_checkpoints(
+diff --git a/gap/runtime/validate.py b/gap/runtime/validate.py
+index 433e13e..1893d33 100644
+--- a/gap/runtime/validate.py
++++ b/gap/runtime/validate.py
+@@ -406,9 +406,28 @@ def validate_workflow(
+     # Cross-subgraph I/O
+     issues.extend(_check_cross_subgraph_io(wf, schemas))
+ 
++    # gap-lean: formal behaviour rules checked by Lean 4 (opt-in).
++    issues.extend(_lean_issues(wf, skill_registry))
++
+     return issues
+ 
+ 
++def _lean_issues(wf: Workflow, skill_registry: Any | None) -> list[ValidationIssue]:
++    """Run gap-lean's Lean-verified rule checks when ``GAP_LEAN_RULES`` is set."""
++    import os
++
++    if not (os.environ.get("GAP_LEAN_RULES") or os.environ.get("GAP_LEAN_CONFIG")):
++        return []
++    try:
++        from gap_lean.validator import lean_validation_issues
++    except ImportError:
++        return [ValidationIssue(
++            "warning", "<workflow>", None,
++            "GAP_LEAN_RULES is set but the gap_lean package is not installed",
++        )]
++    return lean_validation_issues(wf, skill_registry=skill_registry)
++
++
+ # ---------------------------------------------------------------------------
+ # Workflow-level rules
+ # ---------------------------------------------------------------------------

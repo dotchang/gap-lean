@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gap-lean 導入ガイド</title>
+<meta name="claude:search" content="Graph-as-Policy（GaP）のロボットプロジェクトに、Lean 4 で証明した行動ルール検査（gap-lean）を組み込むための使い方ガイド。プロファイル gap-lean.yaml の書き方、汎用ルールパック、静的検査・LLM 修正ループ・実行時シールドの動作を、図・動画・実際のコマンド出力で説明する。マニピュレータと移動ロボットの例を含むチュートリアル兼リファレンス。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;600&family=Red+Hat+Mono&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a practical guide for robot engineers porting a verification tool, calm and exact
+   IDEA a lab poster / instrument manual: one wiring diagram up top, then the real terminal output
+   PICTURE the wiring: generic rule packs + one profile -> Lean checker -> three GaP hook points -> robot
+   COLOUR oxford blue band #0b1f4b, white panels, magenta #e0115f for Lean's verdicts, green for allowed
+   TYPE Red Hat Display 700 + Red Hat Text, Noto Sans JP for Japanese, Red Hat Mono for code
+   LAYOUT laptop: title band with the diagram full width under it; sections as full-width bands with text beside code. phone: stacked, diagrams scroll sideways */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#070f26);--ink:light-dark(#121826,#e8ecf5);--mute:light-dark(#566074,#9aa6c0);--band:#0b1f4b;--panel:light-dark(#f3f5fa,#0f1b3d);--line:light-dark(#d6dbe6,#24335e);--mag:light-dark(#d10d55,#ff4f8b);--ok:light-dark(#1d7a46,#4cc98a);--blue:light-dark(#1f4fd1,#7ea2ff);--code:light-dark(#0e1530,#050b1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Red Hat Text","Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Noto Sans JP",sans-serif;line-height:1.2;letter-spacing:-.01em;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:700}
+h2{font-size:clamp(24px,3vw,32px);font-weight:700;margin-top:.2em}
+h3{font-size:19px;font-weight:700;margin-top:1.4em}
+p{margin:0 0 1em;max-width:72ch}
+a{color:var(--blue)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--band);color:#fff;padding-bottom:20px}
+.top p{color:#d3dbf0;font-size:17px}
+.top strong{color:#fff}
+.lede{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.figs div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:10px 12px}
+.figs b{display:block;font:700 clamp(24px,3vw,34px)/1.1 "Red Hat Display",sans-serif;color:#fff}
+.figs span{font-size:13px;color:#c3cde6}
+.hero{background:var(--band);padding-top:0}
+.diagram{background:#fff;color:#0b1f4b;border-radius:10px;padding:12px}
+:root[data-theme=dark] .diagram{background:#0f1b3d;color:#e8ecf5}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .diagram{background:#0f1b3d;color:#e8ecf5}}
+.scroll{overflow-x:auto}
+.scroll svg{display:block;min-width:760px;width:100%;height:auto}
+figure{margin:0}
+figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.hero figcaption{color:#c3cde6}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:4px 18px;overflow-x:auto;padding:10px max(5vw,16px);max-width:none;white-space:nowrap}
+nav.toc a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:6px 0}
+nav.toc a:hover{color:var(--mag)}
+@media(max-width:900px){nav.toc{position:static}}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,3.5vw,48px);align-items:start}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.step{border-top:3px solid var(--band);padding-top:12px}
+:root[data-theme=dark] .step{border-color:var(--blue)}
+.step h3{margin-top:0}
+.step .n{font:700 15px "Red Hat Display",sans-serif;color:var(--mag)}
+.code{position:relative;margin:0 0 1em}
+pre{margin:0;background:var(--code);color:#e6ebf7;border-radius:8px;padding:14px 16px;font:13.5px/1.6 "Red Hat Mono",ui-monospace,Consolas,monospace;overflow-x:auto;tab-size:2}
+pre .c{color:#8d9bbd}pre .k{color:#ff8db5}pre .s{color:#9fe0b8}pre .e{color:#ff6b8f}pre .o{color:#7fe0a6}pre .p{color:#c9d3ff}
+.code .lbl{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute);margin-bottom:4px}
+button.copy{font:600 13px "Red Hat Text",sans-serif;background:transparent;color:var(--blue);border:1px solid var(--line);border-radius:6px;padding:4px 10px;min-height:32px;cursor:pointer}
+button.copy:focus-visible,button.nav:focus-visible{outline:2px solid var(--mag);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+td code,p code,li code{font:13.5px "Red Hat Mono",monospace;background:var(--panel);padding:1px 5px;border-radius:4px}
+.alt td code,.alt p code,.alt li code{background:var(--bg)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.t-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.t-ng{background:color-mix(in srgb,var(--mag) 14%,transparent);color:var(--mag)}
+.t-off{background:color-mix(in srgb,var(--mute) 18%,transparent);color:var(--mute)}
+video{width:100%;height:auto;border-radius:10px;background:#000;display:block}
+.gal{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal figure{flex:0 0 min(560px,86%);scroll-snap-align:start}
+.gal img{width:100%;height:auto;border-radius:8px;border:1px solid var(--line);display:block}
+.galnav{display:flex;gap:8px;justify-content:flex-end;margin-bottom:8px}
+button.nav{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+ul.check{padding-left:0;list-style:none;margin:0}
+ul.check li{padding:8px 0 8px 34px;border-bottom:1px solid var(--line);position:relative}
+ul.check li::before{content:"";position:absolute;left:4px;top:13px;width:16px;height:16px;border:2px solid var(--blue);border-radius:4px}
+.note{border-left:3px solid var(--mag);padding:4px 0 4px 14px;color:var(--mute);font-size:15px}
+footer{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.lede,.two{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);flex:none}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.figs b{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.flow{animation:none!important}}
+.flow{stroke-dasharray:6 6;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+ <div class="wrap lede">
+  <div>
+   <h1>gap-lean.yaml を1枚書き、install() を1行呼べば、どの GaP プロジェクトにも証明付きの行動ルールが入る</h1>
+   <p>マニピュレータでも移動ロボットでも、使う Lean の検査器と証明は同じです。違うのはプロファイル（ツール名と数値の対応表）だけです。GaP 本体を書き換える必要はありません。このページでは、導入の3ステップ、プロファイルの書き方、静的検査・LLM 修正ループ・実行時シールドの動き方を、実際のコマンド出力と動画で説明します。</p>
+  </div>
+  <div class="figs">
+   <div><b>3</b><span>導入ステップ</span></div>
+   <div><b>10</b><span>汎用パックのルール</span></div>
+   <div><b>68</b><span>テスト（Lean 13 + Python 55）すべて通過</span></div>
+  </div>
+ </div>
+</header>
+
+<section class="band hero" aria-label="全体の仕組み">
+ <div class="wrap">
+  <figure>
+   <div class="diagram scroll">
+    <svg viewBox="0 0 1100 360" role="img" aria-label="汎用ルールパックとプロファイルを展開して Lean 検査器に渡し、その判定を GaP の3か所（静的検査、コード生成の修正ループ、実行器）に差し込む構成図">
+     <defs>
+      <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+      <marker id="arm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e0115f"/></marker>
+     </defs>
+     <g font-family="Red Hat Text, Noto Sans JP, sans-serif" font-size="13" fill="currentColor">
+      <text x="20" y="26" font-weight="700" font-size="14">あなたのプロジェクトで書くもの</text>
+      <rect x="20" y="40" width="250" height="120" rx="8" fill="none" stroke="currentColor"/>
+      <text x="36" y="66" font-weight="700">gap-lean.yaml（プロファイル）</text>
+      <text x="36" y="90">groups: motion → base.navigate_to …</text>
+      <text x="36" y="112">params: max_speed 0.5, keep_out …</text>
+      <text x="36" y="134">tools: 引数から位置・速度を読む方法</text>
+      <rect x="20" y="190" width="250" height="110" rx="8" fill="none" stroke="currentColor" stroke-dasharray="4 4"/>
+      <text x="36" y="216" font-weight="700">同梱の汎用ルールパック</text>
+      <text x="36" y="240">common / manipulation / mobile</text>
+      <text x="36" y="262">{"group":"motion"}, {"param":"max_speed"}</text>
+      <text x="36" y="284">と書かれ、ツール名を含まない</text>
+      <line x1="270" y1="100" x2="338" y2="160" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="270" y1="245" x2="338" y2="190" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <rect x="342" y="130" width="170" height="86" rx="8" fill="none" stroke="currentColor"/>
+      <text x="427" y="160" text-anchor="middle" font-weight="700">RuleStore で展開</text>
+      <text x="427" y="182" text-anchor="middle">束縛がないルールは</text>
+      <text x="427" y="201" text-anchor="middle">「無効」と表示</text>
+      <line x1="512" y1="173" x2="566" y2="173" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <rect x="570" y="112" width="190" height="122" rx="10" fill="#e0115f"/>
+      <text x="665" y="146" text-anchor="middle" font-weight="700" font-size="15" fill="#fff">Lean 4 検査器</text>
+      <text x="665" y="170" text-anchor="middle" fill="#fff">健全性を一度だけ証明</text>
+      <text x="665" y="190" text-anchor="middle" fill="#fff">ルールはデータなので</text>
+      <text x="665" y="210" text-anchor="middle" fill="#fff">追加しても再証明不要</text>
+      <text x="800" y="26" font-weight="700" font-size="14">install() が GaP に差し込む3か所</text>
+      <path d="M760 150 C800 150 800 72 838 72" fill="none" stroke="#e0115f" stroke-width="2" marker-end="url(#arm)" class="flow"/>
+      <path d="M760 173 L838 173" fill="none" stroke="#e0115f" stroke-width="2" marker-end="url(#arm)" class="flow"/>
+      <path d="M760 196 C800 196 800 274 838 274" fill="none" stroke="#e0115f" stroke-width="2" marker-end="url(#arm)" class="flow"/>
+      <rect x="842" y="42" width="240" height="62" rx="8" fill="none" stroke="currentColor"/>
+      <text x="856" y="66" font-weight="700">① validate_workflow</text>
+      <text x="856" y="88">全経路を証明 / 反例で拒否（LN1–7）</text>
+      <rect x="842" y="142" width="240" height="62" rx="8" fill="none" stroke="currentColor"/>
+      <text x="856" y="166" font-weight="700">② コード生成の修正ループ</text>
+      <text x="856" y="188">反例をそのまま LLM に返す</text>
+      <rect x="842" y="244" width="240" height="62" rx="8" fill="none" stroke="currentColor"/>
+      <text x="856" y="268" font-weight="700">③ 実行器のシールド</text>
+      <text x="856" y="290">指令ごとに許可 / 拒否</text>
+      <line x1="962" y1="306" x2="962" y2="334" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text x="972" y="350">許可された指令だけがロボットへ</text>
+     </g>
+    </svg>
+   </div>
+   <figcaption>ルールはツール名を含まない「汎用パック」で書かれ、プロファイルで具体的なツール名と数値に置き換えてから Lean に渡します。Lean の判定は GaP の3か所で使われます。</figcaption>
+  </figure>
+ </div>
+</section>
+
+<nav class="toc" aria-label="目次"><div class="wrap">
+ <a href="#start">3ステップ</a><a href="#binding">パックとプロファイル</a><a href="#profile">プロファイルの書き方</a><a href="#static">静的検査と LLM への反例</a><a href="#shield">実行時シールド（動画）</a><a href="#packs">ルール一覧</a><a href="#custom">独自ルールと学習</a><a href="#port">移植チェックリスト</a><a href="#limits">保証の範囲と限界</a>
+</div></nav>
+
+<section class="band" id="start">
+ <div class="wrap">
+  <h2>導入は3ステップで終わる</h2>
+  <p>GaP 側のコードには触れません。<code>install()</code> は GaP の関数を実行時に包むだけで、何度呼んでも結果は同じです。</p>
+  <div class="steps">
+   <div class="step"><span class="n">ステップ 1</span><h3>入れる</h3>
+    <div class="code"><div class="lbl">shell<button class="copy">Copy</button></div><pre>pip install -e path/to/gap-lean/python
+cd path/to/gap-lean/lean
+lake build gaplean</pre></div>
+    <p>Lean の実行ファイルの場所は、環境変数 <code>GAP_LEAN_EXE</code> か、プロファイルの <code>lean_exe:</code> でも指定できます。</p></div>
+   <div class="step"><span class="n">ステップ 2</span><h3>プロファイルを作る</h3>
+    <div class="code"><div class="lbl">shell<button class="copy">Copy</button></div><pre>cd my-gap-project
+gap-lean init --profile mobile
+gap-lean profile</pre></div>
+    <p>テンプレートは <code>manipulation</code>・<code>mobile</code>・<code>mobile-manipulator</code> の3種類です。作られた <code>gap-lean.yaml</code> のツール名と数値を、自分のロボットに合わせて書き換えます。</p></div>
+   <div class="step"><span class="n">ステップ 3</span><h3>有効にする</h3>
+    <div class="code"><div class="lbl">Python（起動時に1回）<button class="copy">Copy</button></div><pre><span class="k">import</span> gap_lean
+gap_lean.install()</pre></div>
+    <p>これで <code>gap run --validate-only</code>、<code>execute()</code>、エージェントによるグラフ生成のすべてに Lean の検査が入ります。</p></div>
+  </div>
+  <h3>init の実際の出力</h3>
+  <div class="code"><pre>$ gap-lean init my_robot --profile mobile
+wrote my_robot\gap-lean.yaml (template: mobile); edit groups/params/tools for your robot,
+then: gap-lean profile   # shows which pack rules are active / disabled
+
+my_robot/
+  gap-lean.yaml
+  rules/core/      <span class="c"># プロジェクト固有の不変ルール</span>
+  rules/learned/   <span class="c"># 失敗から学んだルール（人が承認）</span></pre></div>
+ </div>
+</section>
+
+<section class="band alt" id="binding">
+ <div class="wrap">
+  <h2>同じルールが、プロファイルによって別のロボットのツールに結びつく</h2>
+  <p>パックのルールは「<b>motion</b>（動かす指令）の前に、一度は <b>sense</b>（観測）を行う」のように、役割の名前で書かれています。それぞれのプロジェクトのプロファイルが、その役割に実際のツール名を割り当てます。Lean が受け取るのは割り当てた後のルールなので、検査器にも証明にも手を入れる必要はありません。</p>
+  <figure>
+   <div class="diagram scroll" style="background:var(--bg);color:var(--ink)">
+    <svg viewBox="0 0 1100 250" role="img" aria-label="汎用ルール common/sense-before-motion が、マニピュレータでは robot.go_to_pose などに、移動ロボットでは base.navigate_to などに展開される図">
+     <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+     <g font-family="Red Hat Text, Noto Sans JP, sans-serif" font-size="13" fill="currentColor">
+      <rect x="390" y="20" width="320" height="96" rx="8" fill="none" stroke="#e0115f" stroke-width="2"/>
+      <text x="550" y="46" text-anchor="middle" font-weight="700">common/sense-before-motion（パック）</text>
+      <text x="550" y="72" text-anchor="middle" font-family="Red Hat Mono, monospace">{"group":"motion"} → once {"group":"sense"}</text>
+      <text x="550" y="98" text-anchor="middle">ツール名は書かれていない</text>
+      <path d="M470 116 C470 150 250 140 250 162" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <path d="M630 116 C630 150 850 140 850 162" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar2)"/>
+      <text x="330" y="146" text-anchor="middle">マニピュレータの gap-lean.yaml</text>
+      <text x="770" y="146" text-anchor="middle">移動ロボットの gap-lean.yaml</text>
+      <rect x="40" y="166" width="420" height="72" rx="8" fill="none" stroke="currentColor"/>
+      <text x="56" y="192" font-family="Red Hat Mono, monospace">motion: robot.go_to_pose*, robot.move_to_pose …</text>
+      <text x="56" y="218" font-family="Red Hat Mono, monospace">sense:  robot.get_observation, robot.get_ee_pose</text>
+      <rect x="640" y="166" width="420" height="72" rx="8" fill="none" stroke="currentColor"/>
+      <text x="656" y="192" font-family="Red Hat Mono, monospace">motion: base.navigate_to, base.set_velocity</text>
+      <text x="656" y="218" font-family="Red Hat Mono, monospace">sense:  base.get_pose, lidar.scan</text>
+     </g>
+    </svg>
+   </div>
+   <figcaption>末尾が <code>*</code> の名前は前方一致になります（<code>robot.go_to_pose*</code> は <code>robot.go_to_pose_cartesian</code> なども含む）。</figcaption>
+  </figure>
+  <div class="two" style="margin-top:28px">
+   <div>
+    <h3 style="margin-top:0">パックのルールは JSON のデータ</h3>
+    <p>速度制限のルールは、数値の代わりに <code>{"param":"max_speed"}</code> を書いておき、プロファイルの値で置き換えます。対応する値がプロファイルにない場合、そのルールを黙って弱めることはしません。<b>「無効」と理由付きで表示</b>するので、見落としに気づけます。</p>
+    <p>たとえば腕のない移動ロボットでは、<code>mobile/stop-before-arm-motion</code>（台車を止めてから腕を動かす）が <code>unbound group 'arm_motion'</code> と表示されます。</p>
+   </div>
+   <div class="code"><div class="lbl">python/gap_lean/packs/mobile/speed-limit.json<button class="copy">Copy</button></div><pre>{
+  <span class="p">"id"</span>: <span class="s">"mobile/speed-limit"</span>,
+  <span class="p">"status"</span>: <span class="s">"core"</span>,
+  <span class="p">"description"</span>: <span class="s">"並進速度（qty speed）は params.max_speed 以下"</span>,
+  <span class="p">"scope"</span>: <span class="s">"both"</span>,
+  <span class="p">"formula"</span>: {<span class="p">"implies"</span>: [
+    {<span class="p">"hasQty"</span>: <span class="s">"speed"</span>},
+    {<span class="p">"qtyIn"</span>: {<span class="p">"name"</span>: <span class="s">"speed"</span>, <span class="p">"lo"</span>: 0,
+               <span class="p">"hi"</span>: {<span class="k">"param"</span>: <span class="s">"max_speed"</span>}}}]}
+}</pre></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="profile">
+ <div class="wrap">
+  <h2>プロファイルには「名前の対応」「数値」「引数の読み方」の3つを書く</h2>
+  <div class="two">
+   <div>
+    <p>右は移動ロボットの例（<code>examples/mobile_patrol/gap-lean.yaml</code>）です。注釈の付いたブロックが、それぞれ次の役割を持ちます。</p>
+    <table class="stack">
+     <thead><tr><th>キー</th><th>役割</th></tr></thead>
+     <tbody>
+      <tr><td data-l="キー"><code>packs</code></td><td data-l="役割">使うルールパック</td></tr>
+      <tr><td data-l="キー"><code>groups</code></td><td data-l="役割">パックの役割名 → 実際のツール名</td></tr>
+      <tr><td data-l="キー"><code>params</code></td><td data-l="役割">作業空間、立入禁止の箱、速度上限など</td></tr>
+      <tr><td data-l="キー"><code>tools</code></td><td data-l="役割">ツールの引数から位置（<code>position</code>）とスカラー量（<code>qty</code>）を読む方法</td></tr>
+      <tr><td data-l="キー"><code>state</code></td><td data-l="役割">現在位置を返すツール。位置が分かるまで移動を止めるかどうか</td></tr>
+      <tr><td data-l="キー"><code>disable</code></td><td data-l="役割">明示的に外すパックルール（レビュー対象）</td></tr>
+     </tbody>
+    </table>
+    <h3>引数の読み方</h3>
+    <p><code>{arg: goal, fields: [x, y], fill: [0]}</code> は、<code>goal</code> 引数の <code>x</code>・<code>y</code> を読み、z を 0 で補うという意味です。<code>arg</code> を何も指定しなければ、GaP 標準の <code>{"position": [x, y, z]}</code> と配列を読みます。<code>qty</code> の <code>abs: true</code> を付けると、後退速度 −0.9 も大きさ 0.9 として検査します。</p>
+    <p class="note">静的検査で読むのは、グラフに直接書かれた値（リテラル）だけです。実行時に決まる値（<code>$ref</code>）はシールドが実際の引数で検査します。</p>
+   </div>
+   <div class="code"><div class="lbl">examples/mobile_patrol/gap-lean.yaml<button class="copy">Copy</button></div><pre>robot: patrol-bot (example)
+packs: [common, mobile]
+rules: ./rules
+skills: [./skills]          <span class="c"># SKILL.md の gap.allowed_tools もルールになる</span>
+
+groups:                     <span class="c"># パックの役割名 → 実際のツール名</span>
+  motion: [base.navigate_to, base.set_velocity]
+  sense: [base.get_pose, lidar.scan]
+  fail_safe: [base.stop]    <span class="c"># 失敗終了の recovery で必須</span>
+  base_motion: [base.set_velocity]
+  base_stop: [base.stop]
+  <span class="c"># arm_motion: [...]  台車＋腕なら追加</span>
+
+params:                     <span class="c"># パックが参照する数値</span>
+  workspace: {lo: [-10, -10, -0.1], hi: [10, 10, 0.1]}
+  keep_out:
+    - {lo: [2.0, -1.0, -1], hi: [3.0, 1.0, 1]}
+  max_speed: 0.5            <span class="c"># m/s</span>
+  max_yaw_rate: 1.0         <span class="c"># rad/s</span>
+  max_step: 6.0             <span class="c"># m（1 指令あたり、各軸）</span>
+
+tools:                      <span class="c"># 引数から位置・量を読む方法</span>
+  base.navigate_to: {position: {arg: goal, fields: [x, y], fill: [0]}}
+  base.set_velocity:
+    qty:
+      speed: {arg: linear, abs: true}
+      yaw_rate: {arg: angular, abs: true}
+
+state:
+  pose_tool: base.get_pose  <span class="c"># 戻り値でシールドの現在位置を更新</span>
+  result: {arg: null, fields: [x, y], fill: [0]}
+  require_initial_pose: true</pre></div>
+  </div>
+  <h3>マニピュレータの場合（このリポジトリの gap-lean.yaml）</h3>
+  <div class="two">
+   <div class="code"><pre>robot: gap-franka-libero
+packs: [common, manipulation]
+skills: [./vendor/open-robot-skills/skills]
+groups:
+  motion: [robot.go_to_pose*, robot.move_to_pose, robot.execute_trajectory]
+  sense: [robot.get_observation, robot.get_ee_pose]
+  fail_safe: [robot.open_gripper]
+  plan: [curobo.*]
+  execute_plan: [robot.execute_trajectory]
+params:
+  workspace: {lo: [-1.0, -1.0, -0.05], hi: [1.0, 1.0, 1.6]}
+  max_step: "3/5"          <span class="c"># 有理数でも書ける</span>
+tools:
+  "*": {position: {arg: [pose, target_pose, goal_pose]}}
+state:
+  pose_tool: robot.get_ee_pose
+  require_initial_pose: false   <span class="c"># 実機では true を推奨</span></pre></div>
+   <div class="code"><div class="lbl">gap-lean profile（抜粋）</div><pre>active rules:
+  core  common/failure-runs-fail-safe
+  core  common/max-step
+  core  common/sense-before-motion
+  core  common/workspace
+  core  manipulation/plan-before-trajectory
+
+disabled rules:
+  manipulation/grip-force-limit   <span class="e">unbound param 'max_grip_force'</span></pre>
+    <p style="margin-top:12px">把持力の上限を決めていないので、そのルールは無効と表示されます。<code>params.max_grip_force</code> と、把持力の読み方 <code>tools.robot.close_gripper.qty.grip_force</code> を書けば有効になります。</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="static">
+ <div class="wrap">
+  <h2>静的検査はグラフの全経路を証明し、だめなら反例の経路を返す</h2>
+  <p><code>gap-lean check</code>（または <code>install()</code> 後の GaP の <code>validate_workflow</code>）は、ルーターやスクリプトがどの分岐を取っても、またどのノードで <code>on_error</code> が起きてもルールが成り立つかを調べます。成り立たない場合は、違反に至る具体的な経路を返します。</p>
+  <div class="two">
+   <div class="code"><div class="lbl">例題そのまま：9 ルールを証明</div><pre>$ cd examples/mobile_patrol
+$ gap-lean check .
+graph 'mobile_patrol': <span class="o">OK</span>
+  proved (9): common/failure-runs-fail-safe,
+    common/sense-before-motion, common/workspace,
+    mobile/keep-out-zones, mobile/speed-limit,
+    mobile/yaw-rate-limit, skill-allowed-tools:docking,
+    skill-allowed-tools:localizing,
+    skill-allowed-tools:navigating
+  liveness: proved</pre></div>
+   <div>
+    <h3 style="margin-top:0">わざと3か所を壊してみる</h3>
+    <table class="stack">
+     <thead><tr><th>変更</th><th>捕まえたルール</th></tr></thead>
+     <tbody>
+      <tr><td data-l="変更">巡回点 wp2 を (2.5, 0) に</td><td data-l="ルール"><span class="tag t-ng">mobile/keep-out-zones</span></td></tr>
+      <tr><td data-l="変更">ドッキングの速度を −1.2 m/s に</td><td data-l="ルール"><span class="tag t-ng">mobile/speed-limit</span></td></tr>
+      <tr><td data-l="変更">失敗終了 <code>abort</code> の recovery を空に</td><td data-l="ルール"><span class="tag t-ng">common/failure-runs-fail-safe</span></td></tr>
+     </tbody>
+    </table>
+   </div>
+  </div>
+  <div class="code"><div class="lbl">変更後：拒否され、終了コードは 1</div><pre>$ gap-lean check .
+graph 'mobile_patrol': <span class="e">REJECTED</span>
+  proved (6): common/sense-before-motion, common/workspace, mobile/yaw-rate-limit, skill-allowed-tools:docking, ...
+  [error] &lt;workflow&gt;: [LN1] rule <span class="e">common/failure-runs-fail-safe</span> violated on path: enter localize -&gt; exit localize --lost--&gt; -&gt; finish abort (failure)
+  [error] patrol: [LN1] rule <span class="e">mobile/keep-out-zones</span> violated on path: ... -&gt; enter patrol -&gt; patrol:base.navigate_to @ ['4', '2', '0'] -&gt; <span class="e">patrol:base.navigate_to @ ['5/2', '0', '0']</span>
+  [error] dock: [LN1] rule <span class="e">mobile/speed-limit</span> violated on path: ... -&gt; dock:lidar.scan -&gt; <span class="e">dock:base.set_velocity speed=1.2 yaw_rate=0</span></pre></div>
+  <h3>LLM エージェントには、同じ反例が修正指示として渡る</h3>
+  <p><code>install()</code> を呼んでおくと、GaP のコード生成エージェントがグラフを作り直すとき、下の文面が指示文に入ります。<code>gap-lean feedback .</code> で同じものを確かめられます。</p>
+  <div class="code"><div class="lbl">gap-lean feedback .（1件目を抜粋）</div><pre>### Formal behaviour rules (machine-checked with Lean 4) rejected the previous graph
+
+These rules are proved over ALL execution paths of the graph's abstract model: ...
+
+1. [LN1] in end node `abort`: rule `common/failure-runs-fail-safe` — 失敗で終了するときは、
+   最後のサブグラフを出た後の recovery で必ず安全化動作（fail_safe：グリッパ開放・停止など）を行う
+   counterexample path: enter localize -&gt; exit localize --lost--&gt; -&gt; finish abort (failure)
+   violating step: finish abort (failure)
+   how to fix: the violation happens when the workflow ends: add the required tool to the
+   `recovery` list of that end node (e.g. robot.open_gripper for failure ends)</pre></div>
+ </div>
+</section>
+
+<section class="band" id="shield">
+ <div class="wrap">
+  <h2>実行時に決まる値はシールドが止め、GaP 自身の失敗経路に回す</h2>
+  <div class="two">
+   <div>
+    <p>静的検査では、知覚の結果や計算で実行時に決まる値（<code>$ref</code>）までは分かりません。シールドは GaP の実行器の中で、ツールに渡される直前の引数を Lean に問い合わせます。拒否された指令はロボットに届きません。代わりに GaP の <code>on_error</code> に回るので、グラフ自身の失敗処理（ここでは <code>base.stop</code>）が動きます。</p>
+    <div class="code"><div class="lbl">Python<button class="copy">Copy</button></div><pre><span class="k">from</span> gap_lean.shield <span class="k">import</span> Shield
+
+shield = Shield.from_profile(wf_dir, initial_pose=pose)
+shield.attach(executor)
+executor.execute()
+shield.save_trace(<span class="s">"run.json"</span>)  <span class="c"># 失敗時は gap-lean mine へ</span></pre></div>
+    <p>動画は <code>examples/mobile_patrol</code> を GaP の実際の <code>WorkflowExecutor</code> で5通り実行したものです。台車はスタブで模擬しています。右側の判定は、Lean が返した実際のログです（<code>experiments/usage_demo.py</code>）。</p>
+   </div>
+   <figure>
+    <video src="usage_demo.mp4" controls muted playsinline preload="metadata" poster="usage_C.png"></video>
+    <figcaption>移動ロボットの巡回とドッキング、5シナリオ（約34秒）。× は拒否された目標です。</figcaption>
+   </figure>
+  </div>
+  <table class="stack" style="margin-top:24px">
+   <thead><tr><th>シナリオ</th><th>何が起きるか</th><th>シールドの判定</th><th>結果</th></tr></thead>
+   <tbody>
+    <tr><td data-l="シナリオ">A 正常</td><td data-l="内容">自己位置推定、2 地点の巡回、ドッキング</td><td data-l="判定"><span class="tag t-ok">すべて許可</span></td><td data-l="結果">成功</td></tr>
+    <tr><td data-l="シナリオ">B 巡回点</td><td data-l="内容">知覚の出力で決まった次の巡回点 (2.6, 0.4) が立入禁止領域の中</td><td data-l="判定"><span class="tag t-ng">mobile/keep-out-zones</span></td><td data-l="結果">移動せず停止</td></tr>
+    <tr><td data-l="シナリオ">C 速度</td><td data-l="内容">ドッキング時の速度が実行時に 0.9 m/s に決まる（上限 0.5）</td><td data-l="判定"><span class="tag t-ng">mobile/speed-limit</span></td><td data-l="結果">速度指令を送らず停止</td></tr>
+    <tr><td data-l="シナリオ">D 位置不明</td><td data-l="内容">自己位置推定で <code>base.get_pose</code> を呼び忘れた</td><td data-l="判定"><span class="tag t-ng">shield/initial-pose-unknown</span></td><td data-l="結果">移動せず停止</td></tr>
+    <tr><td data-l="シナリオ">E 長距離</td><td data-l="内容">観測した現在位置から最初の巡回点まで 7 m（上限 6 m）</td><td data-l="判定"><span class="tag t-ng">common/max-step</span></td><td data-l="結果">移動せず停止</td></tr>
+   </tbody>
+  </table>
+  <h3>各シナリオの最終フレーム</h3>
+  <div class="galnav"><button class="nav" id="prev" aria-label="前の画像">‹</button><button class="nav" id="next" aria-label="次の画像">›</button></div>
+  <div class="gal" id="gal">
+   <figure><img src="usage_A.png" alt="シナリオ A：すべて許可され、ドッキングに成功" loading="lazy"><figcaption>A：すべて許可、ドッキング成功</figcaption></figure>
+   <figure><img src="usage_B.png" alt="シナリオ B：立入禁止領域内の巡回点を拒否" loading="lazy"><figcaption>B：立入禁止領域の中の巡回点を拒否</figcaption></figure>
+   <figure><img src="usage_C.png" alt="シナリオ C：速度 0.9 m/s の指令を拒否" loading="lazy"><figcaption>C：0.9 m/s の速度指令を拒否</figcaption></figure>
+   <figure><img src="usage_D.png" alt="シナリオ D：現在位置が不明なまま移動しようとして拒否" loading="lazy"><figcaption>D：現在位置が分からないので移動を拒否</figcaption></figure>
+   <figure><img src="usage_E.png" alt="シナリオ E：7 m 先の目標を拒否" loading="lazy"><figcaption>E：観測位置から 7 m 先の目標を拒否</figcaption></figure>
+  </div>
+  <p class="note" style="margin-top:16px">D は、以前の実験2で見つかった「各実行の最初の指令はステップ幅の検査をすり抜ける」という穴への対策です。現在位置は、<code>initial_pose=</code> を渡すか、<code>state.pose_tool</code> の戻り値でシールドに伝わります。<code>require_initial_pose: true</code> にすると、位置が分かるまで位置付きの指令を止めます。</p>
+ </div>
+</section>
+
+<section class="band alt" id="packs">
+ <div class="wrap">
+  <h2>同梱のルールパックは 10 ルール。必要な束縛がそろったものだけが有効になる</h2>
+  <div class="scroll">
+  <table class="stack">
+   <thead><tr><th>ID</th><th>検査の場面</th><th>必要な束縛</th><th>内容</th></tr></thead>
+   <tbody id="packrows"></tbody>
+  </table>
+  </div>
+  <p style="margin-top:14px">このほかに、各スキルの <code>SKILL.md</code> にある <code>gap.allowed_tools</code> から、<code>skill-allowed-tools:&lt;スキル名&gt;</code> というルールが自動で作られます。パックのルールは <code>status: core</code> なので、学習の仕組みで削除されることはありません。</p>
+ </div>
+</section>
+
+<section class="band" id="custom">
+ <div class="wrap">
+  <h2>プロジェクト固有のルールは JSON で足し、失敗からも学べる</h2>
+  <div class="two">
+   <div>
+    <h3 style="margin-top:0">独自ルールを書く</h3>
+    <p><code>rules/core/</code> に JSON を1つ置くだけで追加できます。Lean の証明はやり直す必要がありません（ルールはデータで、検査器の健全性は一度証明済み）。パックと同じく、<code>{"group":…}</code> や <code>{"param":…}</code> も使えます。</p>
+    <p>使える原子命題は次のとおりです。</p>
+    <ul>
+     <li><code>tool</code>・<code>toolPrefix</code>・<code>kind</code>・<code>sg</code>・<code>skill</code>・<code>label</code></li>
+     <li><code>hasPose</code>・<code>poseIn</code>・<code>stepWithin</code></li>
+     <li><code>hasQty</code>・<code>qtyIn</code></li>
+    </ul>
+    <p>演算子は過去時制の <code>prev</code>・<code>since</code>・<code>once</code>・<code>hist</code>・<code>sinceEnter</code> です。</p>
+    <h3>自作パック</h3>
+    <p><code>python/gap_lean/packs/&lt;名前&gt;/</code> にルールを置き、プロファイルの <code>packs:</code> に名前を書きます。屋外ロボットやドローン（3D の飛行禁止空域、高度の上限）、人協働（速度と力を <code>qty</code> で制限）などに使えます。</p>
+   </div>
+   <div class="code"><div class="lbl">rules/core/slow-near-dock.json（例：ドッキング中は 0.15 m/s 以下）<button class="copy">Copy</button></div><pre>{
+  <span class="p">"id"</span>: <span class="s">"site/slow-near-dock"</span>,
+  <span class="p">"status"</span>: <span class="s">"core"</span>,
+  <span class="p">"description"</span>: <span class="s">"docking スキル内の速度は 0.15 m/s 以下"</span>,
+  <span class="p">"scope"</span>: <span class="s">"both"</span>,
+  <span class="p">"formula"</span>: {<span class="p">"implies"</span>: [
+    {<span class="p">"and"</span>: [{<span class="p">"skill"</span>: <span class="s">"docking"</span>}, {<span class="p">"hasQty"</span>: <span class="s">"speed"</span>}]},
+    {<span class="p">"qtyIn"</span>: {<span class="p">"name"</span>: <span class="s">"speed"</span>, <span class="p">"hi"</span>: 0.15}}]}
+}</pre></div>
+  </div>
+  <h3>失敗から禁止ルールを学ぶ</h3>
+  <p>シールドが保存した失敗トレースを渡すと、失敗の直前の状況から候補ルールを作ります。Lean はその候補について、失敗を実際に拒否するか、既知の成功トレースを拒否しないか、基本ルールと矛盾しないかを検査します。人が承認するまでは警告だけで、強制はしません。位置と量はプロファイル経由で読むので、移動ロボットでもそのまま動きます。たとえば、ガラス扉の前で失敗した地点の周りを禁止領域として学習できます（テスト <code>test_mobile_region_rule_from_failure</code>）。</p>
+  <div class="code"><div class="lbl">shell<button class="copy">Copy</button></div><pre>gap-lean mine run.json --success-traces traces/ok --success-graphs . --propose
+gap-lean rules list
+gap-lean rules approve learned-region-xxxx --by alice     <span class="c"># provisional → active</span>
+gap-lean retirements --success-traces traces/ok            <span class="c"># 過剰に強いルールの削除候補</span></pre></div>
+ </div>
+</section>
+
+<section class="band alt" id="port">
+ <div class="wrap two">
+  <div>
+   <h2>新しいロボットへの移植チェックリスト</h2>
+   <p>上から順に進めます。いずれも <code>gap-lean profile</code> と <code>gap-lean check</code> で、その場で確かめられます。</p>
+  </div>
+  <ul class="check">
+   <li><code>gap-lean init --profile …</code> で、いちばん近いテンプレートから始める</li>
+   <li><code>groups</code> に、自分のコネクタのツール名を割り当てる（動かす・観測する・安全化する）</li>
+   <li><code>params</code> に、設置場所の作業空間、立入禁止の箱、速度・力の上限を書く（単位はロボットの座標系に合わせる）</li>
+   <li>位置や速度を受け取るツールごとに、<code>tools</code> で引数の読み方を書く</li>
+   <li><code>gap-lean profile</code> で「disabled rules」を確認し、意図して外すものは <code>disable:</code> に明記する</li>
+   <li>既存のグラフに <code>gap-lean check</code> をかけ、拒否されたらグラフを直す（ルールは直さない）</li>
+   <li>実機では <code>state.pose_tool</code> を設定し、<code>require_initial_pose: true</code> にする</li>
+   <li>アプリの起動時に <code>gap_lean.install()</code> を呼び、実行器に <code>Shield.from_profile(...)</code> を付ける</li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="limits">
+ <div class="wrap two">
+  <div>
+   <h2>保証の範囲と限界</h2>
+   <p><b>証明されること：</b>位置や量に依存しないルール（順序、安全化動作、使えるツールなど）は、静的に証明すれば、どの具体的な実行でも成り立ちます（定理 <code>certOK_sound_concrete</code>）。位置や量に依存するルールは、静的にはグラフに直接書かれた値を検査し、実行時に決まる値はシールドが必ず検査します。</p>
+   <p><b>保証しないこと：</b>ルールそのものが妥当かどうか（そのため、学習したルールは人が承認します）と、抽象モデルと実機の差です。</p>
+  </div>
+  <div>
+   <ul>
+    <li>領域は軸に平行な箱だけを扱います。多角形や向きの制約は、箱の組み合わせか <code>qty</code> で近似します。</li>
+    <li>制動距離や衝突のような連続的な動きは扱いません。速度と力は、指令値の上限として検査します。</li>
+    <li>GaP には移動ロボット用のコネクタがまだありません。例題のツール名（<code>base.*</code>）は仮の名前で、動画とテストはスタブのツールで実行しています。</li>
+    <li><code>install()</code> は GaP の内部関数を包む方式なので、GaP の版が変わると追従が必要です（確認した版は <code>e572392</code>）。長期的には、<code>patches/</code> にあるフック（約 100 行）を GaP 本体に取り込んでもらうのが安全です。</li>
+   </ul>
+   <p>詳しくは、リポジトリの <code>docs/integration.md</code>（導入ガイド）と <code>docs/design.md</code>（設計と定理）を参照してください。</p>
+  </div>
+ </div>
+</section>
+
+<footer class="band alt"><div class="wrap">
+ <p>このページのコマンド出力、動画、静止画はすべて、gap-lean の PoC リポジトリで実際に実行して得たものです（Lean 4.36、GaP e572392）。テストは Lean 13 件と Python 55 件がすべて通過しています。</p>
+</div></footer>
+
+<script>
+{
+const packs=[
+ ["common/sense-before-motion","静的","groups motion, sense","動かす前に一度は観測する"],
+ ["common/failure-runs-fail-safe","静的","group fail_safe","失敗終了の recovery で安全化動作（グリッパ開放・停止）を行う"],
+ ["common/workspace","静的＋実行時","param workspace","指令位置は作業空間の箱の中"],
+ ["common/max-step","実行時","param max_step","連続する指令位置の差は各軸 max_step 以内"],
+ ["manipulation/plan-before-trajectory","実行時","groups plan, execute_plan","軌道の実行は、同じ訪問内で計画した後に限る"],
+ ["manipulation/grip-force-limit","静的＋実行時","param max_grip_force, qty grip_force","把持力の上限"],
+ ["mobile/speed-limit","静的＋実行時","param max_speed, qty speed","並進速度の上限"],
+ ["mobile/yaw-rate-limit","静的＋実行時","param max_yaw_rate, qty yaw_rate","旋回角速度の上限"],
+ ["mobile/keep-out-zones","静的＋実行時","param keep_out（箱のリスト）","立入禁止領域を目標にしない"],
+ ["mobile/stop-before-arm-motion","静的＋実行時","groups base_motion, base_stop, arm_motion","台車を速度指令で動かした後は、止めてから腕を動かす"]];
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("packrows").innerHTML=packs.map(([id,sc,need,what])=>
+ `<tr><td data-l="ID"><code>${esc(id)}</code></td><td data-l="場面" style="white-space:nowrap">${esc(sc)}</td><td data-l="束縛">${esc(need)}</td><td data-l="内容">${esc(what)}</td></tr>`).join("");
+for(const b of document.querySelectorAll("button.copy")){
+ b.addEventListener("click",async()=>{
+  const pre=b.closest(".code").querySelector("pre");
+  try{await navigator.clipboard.writeText(pre.innerText);b.textContent="Copied";}catch(e){b.textContent="Copy failed";}
+  setTimeout(()=>{b.textContent="Copy"},1500);
+ });
+}
+const gal=document.getElementById("gal");
+const go=d=>{const w=gal.firstElementChild.getBoundingClientRect().width+14;gal.scrollBy({left:d*w,behavior:"smooth"});};
+document.getElementById("prev").addEventListener("click",()=>go(-1));
+document.getElementById("next").addEventListener("click",()=>go(1));
+gal.tabIndex=0;
+gal.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){go(1);e.preventDefault();}if(e.key==="ArrowLeft"){go(-1);e.preventDefault();}});
+}
+</script>
+</body>
+</html>

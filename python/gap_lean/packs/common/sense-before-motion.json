@@ -1,0 +1,18 @@
+{
+  "id": "common/sense-before-motion",
+  "status": "core",
+  "description": "動作指令（motion）の前に、少なくとも一度は観測（sense）を行う",
+  "scope": "static",
+  "formula": {
+    "implies": [
+      {
+        "group": "motion"
+      },
+      {
+        "once": {
+          "group": "sense"
+        }
+      }
+    ]
+  }
+}

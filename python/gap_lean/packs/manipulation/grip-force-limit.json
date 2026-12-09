@@ -1,0 +1,22 @@
+{
+  "id": "manipulation/grip-force-limit",
+  "status": "core",
+  "description": "把持力（qty grip_force）は params.max_grip_force 以下",
+  "scope": "both",
+  "formula": {
+    "implies": [
+      {
+        "hasQty": "grip_force"
+      },
+      {
+        "qtyIn": {
+          "name": "grip_force",
+          "lo": 0,
+          "hi": {
+            "param": "max_grip_force"
+          }
+        }
+      }
+    ]
+  }
+}

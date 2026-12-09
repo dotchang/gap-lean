@@ -1,0 +1,25 @@
+# gap-lean profile template: robot arm with a parallel gripper (GaP robot.* tools).
+robot: arm
+packs: [common, manipulation]
+rules: ./rules
+skills: [./skills]
+
+groups:
+  motion: [robot.go_to_pose*, robot.move_to_pose, robot.execute_trajectory]
+  sense: [robot.get_observation, robot.get_ee_pose]
+  fail_safe: [robot.open_gripper]
+  plan: [curobo.*]
+  execute_plan: [robot.execute_trajectory]
+
+params:
+  workspace: {lo: [-1.0, -1.0, -0.05], hi: [1.0, 1.0, 1.6]}   # robot base frame [m]
+  max_step: 0.6
+  # max_grip_force: 40     # N, if your gripper tool takes a force argument (see tools)
+
+tools:
+  "*": {position: {arg: [pose, target_pose, goal_pose]}}
+  # robot.close_gripper: {qty: {grip_force: {arg: force}}}
+
+state:
+  pose_tool: robot.get_ee_pose
+  require_initial_pose: true

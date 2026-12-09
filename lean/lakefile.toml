@@ -1,0 +1,14 @@
+name = "GapLean"
+version = "0.1.0"
+defaultTargets = ["gaplean"]
+
+[[lean_lib]]
+name = "GapLean"
+
+[[lean_exe]]
+name = "gaplean"
+root = "Main"
+
+[[lean_exe]]
+name = "gaplean-test"
+root = "test.Tests"
