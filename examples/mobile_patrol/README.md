@@ -1,29 +1,31 @@
-# mobile_patrol：移動ロボットの巡回とドッキング
+# mobile_patrol: patrol and docking with a mobile robot
 
-gap-lean のルールが、マニピュレータ以外のロボットにもプロファイル（`gap-lean.yaml`）1枚で使えることを示す例題です。ロボットは自己位置推定のあと 2 地点を巡回し、充電ドックに戻ります。このとき Lean で証明したルールが、次の2段で効きます。
+English | [日本語](README.ja.md)
 
-- **グラフを作った時点（静的検査）:** グラフのどの実行経路でもルールが守られることを証明します。守られない場合は、違反に至る経路（反例）を返します。
-- **ロボットが動いている間（実行時シールド）:** 実行時に決まる値を、指令の直前に検査します。
+This example shows that gap-lean's rules carry over to robots other than manipulators with nothing more than a profile (`gap-lean.yaml`). The robot localises, patrols two waypoints and returns to its charging dock. Rules proved in Lean act twice:
 
-![シールドの動作（5シナリオ）](media/shield_demo.gif)
+- **When the graph is built (static check).** gap-lean proves that every execution path of the graph obeys the rules, or returns a counterexample path.
+- **While the robot runs (runtime shield).** Values computed at runtime are checked just before each command is sent.
 
-*GaP の実際の `WorkflowExecutor` でこのグラフを5通り実行したものです。台車の動きはスタブで模擬しています。右側の「許可／拒否」は、Lean のモニタが返した実際の判定です。元の動画（mp4）は [`experiments/out/usage_demo.mp4`](../../experiments/out/usage_demo.mp4) にあります。*
+![The shield in action (5 scenarios)](media/shield_demo_en.gif)
 
-> ツール名（`base.navigate_to` など）は説明用の仮の名前です。GaP には移動ロボット用のコネクタがまだないので、実機で使うときはプロファイルで実際のツール名に対応づけてください。
+*This graph run five ways on GaP's real `WorkflowExecutor`; the robot base is simulated by stub tools. The allow/block decisions on the right are the Lean monitor's actual output. The original video (mp4) is [`experiments/out/usage_demo_en.mp4`](../../experiments/out/usage_demo_en.mp4).*
 
-## グラフ
+> The tool names (`base.navigate_to` and so on) are placeholders: GaP has no mobile-base connector yet. On a real robot, map them to your connector's tools in the profile.
+
+## The graph
 
 ```mermaid
 flowchart LR
-  subgraph localize [localize（skill: localizing）]
+  subgraph localize [localize - skill: localizing]
     direction LR
     l1[base.get_pose] --> l2[lidar.scan]
   end
-  subgraph patrol [patrol（skill: navigating）]
+  subgraph patrol [patrol - skill: navigating]
     direction LR
     p1["base.navigate_to<br/>wp1 (4, 2)"] --> p2["base.navigate_to<br/>wp2 (4, -3)"]
   end
-  subgraph dock [dock（skill: docking）]
+  subgraph dock [dock - skill: docking]
     direction LR
     d1["base.navigate_to<br/>(0.5, 0)"] --> d2[lidar.scan] --> d3["base.set_velocity<br/>linear -0.1"] --> d4[base.stop] --> d5[dock.engage]
   end
@@ -39,18 +41,18 @@ flowchart LR
   class abort bad;
 ```
 
-地図には、x = 2〜3 m、y = −1〜1 m の箱の形をした立入禁止領域があります（下の図の赤い斜線）。
+The map has a box-shaped keep-out zone at x = 2–3 m, y = −1–1 m (red hatching in the pictures below).
 
-## ファイル
+## Files
 
-| ファイル | 内容 |
+| File | Contents |
 |---|---|
-| [`workflow.json`](workflow.json) | GaP のグラフ（3 サブグラフ、失敗時は `base.stop`） |
-| [`gap-lean.yaml`](gap-lean.yaml) | プロファイル：役割名（`motion`、`sense`、`fail_safe` など）と実際のツール名の対応、立入禁止領域、速度の上限、引数から位置と速度を読む方法 |
-| [`skills/*/SKILL.md`](skills/) | スキルごとに使ってよいツール（`gap.allowed_tools`）。自動で Lean のルールになります |
-| `rules/core`, `rules/learned` | プロジェクト固有のルールと、失敗から学んだルール（最初は空） |
+| [`workflow.json`](workflow.json) | The GaP graph: 3 subgraphs; the failure end runs `base.stop` |
+| [`gap-lean.yaml`](gap-lean.yaml) | The profile: role names (`motion`, `sense`, `fail_safe`, …) mapped to tools, keep-out zone, speed limit, and how to read positions and speeds from tool arguments |
+| [`skills/*/SKILL.md`](skills/) | Tools each skill may use (`gap.allowed_tools`); these become Lean rules automatically |
+| `rules/core`, `rules/learned` | Project rules and rules learned from failures (empty to start with) |
 
-プロファイルの要点：
+The essentials of the profile:
 
 ```yaml
 packs: [common, mobile]
@@ -61,7 +63,7 @@ groups:
 params:
   keep_out: [{lo: [2.0, -1.0, -1], hi: [3.0, 1.0, 1]}]
   max_speed: 0.5      # m/s
-  max_step: 6.0       # m（1 指令あたり、各軸）
+  max_step: 6.0       # m per command, per axis
 tools:
   base.navigate_to: {position: {arg: goal, fields: [x, y], fill: [0]}}
   base.set_velocity: {qty: {speed: {arg: linear, abs: true}}}
@@ -70,12 +72,12 @@ state:
   require_initial_pose: true
 ```
 
-## 試す
+## Try it
 
 ```bash
-bash scripts/setup.sh          # 初回だけ（Lean のビルドと Python 環境）
+bash scripts/setup.sh          # once: Lean build and Python environment
 cd examples/mobile_patrol
-gap-lean profile               # 有効なルール 7 件と、無効なルール 1 件（arm_motion が未設定）
+gap-lean profile               # 7 active rules, 1 disabled (arm_motion is not bound)
 gap-lean check .
 ```
 
@@ -87,20 +89,20 @@ graph 'mobile_patrol': OK
   liveness: proved
 ```
 
-## 静的検査：わざと壊すと、どこで捕まるか
+## Static check: break the graph and see what catches it
 
-`workflow.json` を書き換えて `gap-lean check .` を実行した結果です。どれも [`python/tests/test_profiles.py`](../../python/tests/test_profiles.py) で自動テストしています。
+Each row edits `workflow.json` and runs `gap-lean check .`. All six are automated in [`python/tests/test_profiles.py`](../../python/tests/test_profiles.py).
 
-| 書き換え | 捕まえたルール |
+| Edit | Caught by |
 |---|---|
-| wp2 のゴールを (2.5, 0)（立入禁止領域の中）に | `mobile/keep-out-zones` |
-| ドッキング時の速度を `linear: -1.2` に | `mobile/speed-limit` |
-| `abort` の recovery を空に | `common/failure-runs-fail-safe` |
-| 自己位置推定より先に巡回する | `common/sense-before-motion` |
-| wp1 を地図の外 (14, 2) に | `common/workspace` |
-| 巡回スキルの中で `dock.engage` を使う | `skill-allowed-tools:navigating` |
+| Move wp2's goal to (2.5, 0), inside the keep-out zone | `mobile/keep-out-zones` |
+| Set the docking speed to `linear: -1.2` | `mobile/speed-limit` |
+| Empty the `abort` recovery | `common/failure-runs-fail-safe` |
+| Patrol before localising | `common/sense-before-motion` |
+| Move wp1 off the map, to (14, 2) | `common/workspace` |
+| Use `dock.engage` inside the patrol skill | `skill-allowed-tools:navigating` |
 
-拒否されると、違反に至る具体的な経路が返ります。`gap_lean.install()` を呼んでおけば、GaP のコード生成エージェントにも同じ反例が修正指示として渡ります。
+A rejection comes with a concrete path to the violation. After `gap_lean.install()`, GaP's codegen agents receive the same counterexamples as repair instructions.
 
 ```text
 graph 'mobile_patrol': REJECTED
@@ -110,43 +112,44 @@ graph 'mobile_patrol': REJECTED
           -> dock:base.set_velocity speed=1.2 yaw_rate=0
 ```
 
-## 実行時シールド：実行時に決まる値を止める
+## Runtime shield: stopping values computed at runtime
 
-知覚の結果や計算で実行時に決まる値（`$ref`）は、静的検査では分かりません。シールドは、ツールに引数が渡る直前に Lean に問い合わせます。拒否した指令はロボットに送りません。代わりに GaP 自身の失敗経路（`on_error` → `abort` → `base.stop`）に回します。
+The static check cannot see values computed at runtime (`$ref`), such as perception results. The shield asks Lean just before arguments reach a tool. A blocked command is never sent to the robot; the call goes to GaP's own failure path instead (`on_error` → `abort` → `base.stop`).
 
 | | |
 |---|---|
-| ![A](media/usage_A.png) **A 正常**：すべて許可され、ドッキングに成功 | ![B](media/usage_B.png) **B** 知覚の出力で決まった巡回点 (2.6, 0.4) が立入禁止領域の中 → `mobile/keep-out-zones` で拒否 |
-| ![C](media/usage_C.png) **C** 実行時に決まった速度 0.9 m/s（上限 0.5）→ `mobile/speed-limit` で拒否 | ![D](media/usage_D.png) **D** `base.get_pose` を呼び忘れ、現在位置が分からない → `shield/initial-pose-unknown` で拒否 |
-| ![E](media/usage_E.png) **E** 観測した現在位置から 7 m 先の目標（1指令の上限 6 m）→ `common/max-step` で拒否 | |
+| ![A](media/usage_A_en.png) **A Normal**: everything allowed, docking succeeds | ![B](media/usage_B_en.png) **B** The next waypoint, taken from perception output, is (2.6, 0.4), inside the keep-out zone → blocked by `mobile/keep-out-zones` |
+| ![C](media/usage_C_en.png) **C** The docking speed is computed at runtime as 0.9 m/s (limit 0.5) → blocked by `mobile/speed-limit` | ![D](media/usage_D_en.png) **D** `base.get_pose` was never called, so the pose is unknown → blocked by `shield/initial-pose-unknown` |
+| ![E](media/usage_E_en.png) **E** The goal is 7 m from the observed pose (limit 6 m per command) → blocked by `common/max-step` | |
 
-アプリケーションでは、次のように使います。
+In an application:
 
 ```python
 import gap_lean
 from gap_lean.shield import Shield
 
-gap_lean.install()                                   # ./gap-lean.yaml を読む
+gap_lean.install()                                   # reads ./gap-lean.yaml
 shield = Shield.from_profile(wf_dir).attach(executor)
 executor.execute()
-shield.save_trace("run.json")                        # 失敗したら gap-lean mine で禁止ルールを学習
+shield.save_trace("run.json")                        # on failure, `gap-lean mine` proposes a rule
 ```
 
-動画と図は、次のコマンドで作り直せます。
+To regenerate the video and the pictures:
 
 ```bash
 cd experiments
-../python/.venv/Scripts/python usage_demo.py    # 5 シナリオを GaP の実行器で実行 → out/usage_demo.json
-../python/.venv/Scripts/python usage_video.py   # → out/usage_demo.mp4, out/usage_[A-E].png
+../python/.venv/Scripts/python usage_demo.py    # run the 5 scenarios on GaP's executor -> out/usage_demo.json
+../python/.venv/Scripts/python usage_video.py --en   # -> out/usage_demo_en.mp4, out/usage_[A-E]_en.png
+                                                     # (without --en: Japanese labels)
 ```
 
-（Linux や macOS では `../python/.venv/bin/python`）
+(Use `../python/.venv/bin/python` on Linux and macOS.)
 
-## 自分のロボットに移す
+## Port it to your robot
 
-1. `gap-lean init --profile mobile`（台車と腕を両方持つなら `mobile-manipulator`）で、テンプレートから始めます。
-2. `groups` と `tools` を、自分のコネクタのツール名と引数に合わせます。`params` には、地図の範囲・立入禁止領域・速度の上限を書きます。
-3. `gap-lean profile` で、無効になっているルールを確認します。
-4. 既存のグラフに `gap-lean check` をかけます。
+1. Start from a template: `gap-lean init --profile mobile`, or `mobile-manipulator` for a base with an arm.
+2. Match `groups` and `tools` to your connector's tool names and arguments. Put your map bounds, keep-out zones and speed limits in `params`.
+3. Run `gap-lean profile` to see which rules are disabled.
+4. Run `gap-lean check` on your existing graphs.
 
-詳しくは [docs/integration.md](../../docs/integration.md) を参照してください。
+See [docs/integration.md](../../docs/integration.md) (in Japanese) for details.

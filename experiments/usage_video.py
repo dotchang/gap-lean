@@ -31,6 +31,25 @@ TITLE = {
 }
 MOVE = {"base.navigate_to", "base.set_velocity"}
 
+TITLE_EN = {
+    "A": "A  Normal: localise -> patrol 2 waypoints -> dock",
+    "B": "B  A waypoint computed at runtime lies in the keep-out zone",
+    "C": "C  Speed computed at runtime: 0.9 m/s (limit 0.5 m/s)",
+    "D": "D  Moving without ever reading the robot's pose",
+    "E": "E  First waypoint 7 m away (limit 6 m per command)",
+}
+JA = dict(enter="サブグラフ {} に入る", exit="{} を出る（{}）", finish="終了：{}（{}）", obs="位置を観測 ({:g}, {:g})",
+          speed=" 速度 {:.2g}", keep="立入禁止\n(keep_out)", dock="ドック", start="開始", blocked="拒否：",
+          side="Lean シールドの判定（GaP 実行器の実ログ）", allow="許可", block="拒否", notsent="（ロボットには送られない）",
+          ok="結果：成功", ng="結果：シールドが拒否 → GaP の失敗経路へ（recovery で base.stop）", scen="シナリオ %d / %d")
+EN = dict(enter="enter subgraph {}", exit="exit {} ({})", finish="finish: {} ({})", obs="pose observed ({:g}, {:g})",
+          speed=" speed {:.2g}", keep="keep-out\n(keep_out)", dock="dock", start="start", blocked="blocked: ",
+          side="Lean shield decisions (real log from GaP's executor)", allow="allow", block="block",
+          notsent=" (never sent to the robot)", ok="Result: success",
+          ng="Result: blocked by the shield -> GaP failure path (recovery runs base.stop)", scen="scenario %d / %d")
+L = JA
+SUFFIX = ""
+
 
 def num(v):
     return float(Fraction(v))
@@ -39,20 +58,20 @@ def num(v):
 def label(ev, ok):
     k = ev["kind"]
     if k == "enter":
-        return f"サブグラフ {ev['sg']} に入る"
+        return L["enter"].format(ev["sg"])
     if k == "exit":
-        return f"{ev['sg']} を出る（{ev['label']}）"
+        return L["exit"].format(ev["sg"], ev["label"])
     if k == "finish":
-        return f"終了：{ev['name']}（{ev['label']}）"
+        return L["finish"].format(ev["name"], ev["label"])
     s = ev["name"]
     if "pose" in ev:
         x, y = (num(v) for v in ev["pose"][:2])
         s += f" ({x:g}, {y:g})"
         if "sg" not in ev:
-            return f"位置を観測 ({x:g}, {y:g})"
+            return L["obs"].format(x, y)
     for q, v in (ev.get("qty") or {}).items():
         if q == "speed":
-            s += f" 速度 {num(v):.2g}"
+            s += L["speed"].format(num(v))
     return ("recovery: " if "sg" not in ev else "") + s
 
 
@@ -82,12 +101,12 @@ def draw_map(ax):
     ax.set_xlim(-3.6, 5.6); ax.set_ylim(-4.2, 3.2); ax.set_aspect("equal")
     ax.set_xlabel("x [m]"); ax.set_ylabel("y [m]"); ax.grid(color="#e6e8ec", lw=0.8)
     ax.add_patch(Rectangle((2, -1), 1, 2, facecolor="#f7d4d1", edgecolor=RED, hatch="//", lw=1.2))
-    ax.text(2.5, -1.25, "立入禁止\n(keep_out)", ha="center", va="top", fontsize=10, color=RED)
+    ax.text(2.5, -1.25, L["keep"], ha="center", va="top", fontsize=10, color=RED)
     for x, y, n in [(4, 2, "wp1"), (4, -3, "wp2")]:
         ax.add_patch(Circle((x, y), 0.22, fill=False, ec=BLUE, lw=1.5))
         ax.text(x + 0.3, y + 0.25, n, color=BLUE, fontsize=10)
     ax.add_patch(Rectangle((-0.25, -0.45), 0.25, 0.9, facecolor=GREY, edgecolor=INK, lw=1))
-    ax.text(-0.12, 0.6, "ドック", ha="center", fontsize=10)
+    ax.text(-0.12, 0.6, L["dock"], ha="center", fontsize=10)
 
 
 def render(scenes, path, stills=True):
@@ -115,7 +134,7 @@ def render(scenes, path, stills=True):
         pts.append(cur)
         ax.plot(*zip(*pts), color=BLUE, lw=2)
         ax.plot(*pts[0], marker="s", color=INK, ms=6)
-        ax.text(pts[0][0], pts[0][1] - 0.35, "開始", ha="center", fontsize=9)
+        ax.text(pts[0][0], pts[0][1] - 0.35, L["start"], ha="center", fontsize=9)
         ax.add_patch(Circle(cur, 0.2, color=INK, zorder=5))
         log = sc["log"][: i + 1] if i >= 0 else []
         for e in log:
@@ -125,31 +144,31 @@ def render(scenes, path, stills=True):
                     gx, gy = (num(v) for v in ev["pose"][:2])
                     ax.plot([cur[0], gx], [cur[1], gy], ls=":", color=RED, lw=1.6)
                     ax.plot(gx, gy, marker="x", color=RED, ms=16, mew=3)
-                note = "拒否：" + ", ".join(e["violated"])
+                note = L["blocked"] + ", ".join(e["violated"])
                 ax.text(0.02, 0.03, note, transform=ax.transAxes, color=RED, fontsize=12,
                         bbox=dict(fc="white", ec=RED, boxstyle="round,pad=0.3"), zorder=6)
-        ax.set_title(TITLE[sc["key"]], fontsize=14, loc="left", color=INK)
-        side.text(0, 1.0, "Lean シールドの判定（GaP 実行器の実ログ）", fontsize=12, weight="bold", va="top")
+        ax.set_title((TITLE if L is JA else TITLE_EN)[sc["key"]], fontsize=14, loc="left", color=INK)
+        side.text(0, 1.0, L["side"], fontsize=12, weight="bold", va="top")
         rows = [(e, label(e["event"], e["executed"])) for e in log]
         rows = rows[-16:]
         y = 0.93
         for e, txt in rows:
             ok = e["executed"]
-            side.text(0, y, "許可" if ok else "拒否", fontsize=10.5, va="top",
+            side.text(0, y, L["allow"] if ok else L["block"], fontsize=10.5, va="top",
                       color="white", bbox=dict(fc=GREEN if ok else RED, ec="none", boxstyle="round,pad=0.25"))
             side.text(0.1, y, txt, fontsize=10.5, va="top", color=INK if ok else RED)
             if not ok:
-                side.text(0.1, y - 0.033, "  → " + ", ".join(e["violated"]) + "（ロボットには送られない）",
+                side.text(0.1, y - 0.033, "  → " + ", ".join(e["violated"]) + L["notsent"],
                           fontsize=9.5, va="top", color=RED)
             y -= 0.053 if ok else 0.086
         if i >= 0 and sc["log"][i]["event"]["kind"] == "finish":
             ok = sc["status"] == "success"
             fig.texts.clear()
-            fig.text(0.05, 0.95, "結果：成功" if ok else "結果：シールドが拒否 → GaP の失敗経路へ（recovery で base.stop）",
+            fig.text(0.05, 0.95, L["ok"] if ok else L["ng"],
                      fontsize=13, color=GREEN if ok else RED, weight="bold")
         else:
             fig.texts.clear()
-            fig.text(0.05, 0.95, "examples/mobile_patrol  ·  シナリオ %d / %d" % (s + 1, len(scenes)),
+            fig.text(0.05, 0.95, "examples/mobile_patrol  ·  " + L["scen"] % (s + 1, len(scenes)),
                      fontsize=12, color="#5b6474")
         return []
 
@@ -159,10 +178,14 @@ def render(scenes, path, stills=True):
     if stills:
         for s, n in last.items():
             draw(n)
-            fig.savefig(OUT / f"usage_{scenes[s]['key']}.png", dpi=80)
+            fig.savefig(OUT / f"usage_{scenes[s]['key']}{SUFFIX}.png", dpi=80)
     print(path, len(sched), "frames")
 
 
 if __name__ == "__main__":
     scenes = json.loads((OUT / "usage_demo.json").read_text(encoding="utf-8"))
-    render(scenes, OUT / "usage_demo.mp4")
+    import sys
+
+    if "--en" in sys.argv:          # English labels: out/usage_demo_en.mp4, out/usage_[A-E]_en.png
+        L, SUFFIX = EN, "_en"
+    render(scenes, OUT / f"usage_demo{SUFFIX}.mp4")
