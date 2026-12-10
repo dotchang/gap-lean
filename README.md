@@ -53,6 +53,12 @@ gap-lean rules approve learned-pre-xxxx --by alice
 gap-lean retirements --success-traces traces/ok
 ```
 
+## 例題
+
+[examples/mobile_patrol](examples/mobile_patrol/) は移動ロボットの巡回とドッキングの例題です。静的検査で捕まる誤りと、実行時にシールドが止める指令を、図と動画で説明しています。
+
+[![移動ロボット例題：Lean シールドが立入禁止領域・速度超過・位置不明の指令を止める](examples/mobile_patrol/media/shield_demo.gif)](examples/mobile_patrol/)
+
 ## 他の GaP プロジェクトで使う
 
 マニピュレーションでも移動ロボットでも、手順は同じ。詳細は [docs/integration.md](docs/integration.md)。
