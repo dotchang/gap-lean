@@ -1,7 +1,7 @@
 {
   "id": "mobile/keep-out-zones",
   "status": "core",
-  "description": "目標位置は立入禁止領域（params.keep_out の箱のリスト）に入らない",
+  "description": "Goal positions never enter a keep-out zone (the list of boxes in params.keep_out)",
   "scope": "both",
   "formula": {
     "implies": [

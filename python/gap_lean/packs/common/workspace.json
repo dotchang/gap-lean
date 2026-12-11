@@ -1,7 +1,7 @@
 {
   "id": "common/workspace",
   "status": "core",
-  "description": "指令位置は作業空間（params.workspace の箱）内に限る",
+  "description": "Commanded positions stay inside the workspace (the params.workspace box)",
   "scope": "both",
   "formula": {
     "implies": [

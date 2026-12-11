@@ -126,7 +126,7 @@ examples/mobile_patrol/   mobile robot example
 experiments/              evaluation scripts, outputs and an HTML report
 patches/                  optional: the same hooks as source patches to GaP
 agent/                    guide for coding agents working with gap-lean
-docs/                     survey, design and theorems, integration guide (in Japanese)
+docs/                     survey, design and theorems, integration guide (English; *.ja.md in Japanese)
 ```
 
 ## Setup and tests

@@ -1,11 +1,11 @@
 /-
-GapLean.Rules — ルール（データ）とルール集合
+GapLean.Rules — rules (as data) and rule sets
 
-ルールは JSON で表せる「データ」であり、新しいルールを足しても新しい証明は不要。
-ルールの意味は常に「常に（G）φ」で、φ は過去時制 LTL 式。
+Rules are "data" expressible in JSON; adding a new rule requires no new proof.
+A rule always means "always (G) φ", where φ is a past-time LTL formula.
 
-ライフサイクル: `core`（不変の基本ルール）/ `active`（承認済み）/
-`provisional`（失敗から提案された候補; 警告のみ）/ `retired`（無効）。
+Lifecycle: `core` (immutable base rules) / `active` (approved) /
+`provisional` (candidates proposed from failures; warn only) / `retired` (disabled).
 -/
 import GapLean.Check
 
@@ -26,7 +26,7 @@ def RuleStatus.ofString : String → Except String RuleStatus
 def RuleStatus.toString : RuleStatus → String
   | .core => "core" | .active => "active" | .provisional => "provisional" | .retired => "retired"
 
-/-- 強制する（違反でエラー/ブロック）ルールか。 -/
+/-- Whether the rule is enforced (violation → error/block). -/
 def RuleStatus.enforced : RuleStatus → Bool
   | .core | .active => true
   | _ => false
@@ -35,23 +35,23 @@ structure Rule where
   id : String
   description : String := ""
   status : RuleStatus := .active
-  /-- `false` なら静的検査をせず実行時シールドだけで強制する（`"scope": "runtime"`）。
-  script ノード内部の呼び出し順序のように、抽象モデルでは区別できない性質に使う。 -/
+  /-- If `false`, skip static checking and enforce only via the runtime shield (`"scope": "runtime"`).
+  Used for properties the abstract model cannot distinguish, such as call order inside a script node. -/
   static : Bool := true
   formula : Formula
   deriving Repr, Inhabited
 
-/-! ### 式の JSON 形式
+/-! ### JSON format of formulas
 
 ```
 true | false
 {"tool": "robot.close_gripper"}  {"toolPrefix": "robot."}  {"kind": "tool"}
 {"sg": "grasp"}  {"skill": "grasping-with-planner"}  {"label": "failure"}  {"name": "abort"}
 {"hasPose": true}  {"poseIn": {"lo": [x,y,z], "hi": [x,y,z]}}  {"stepWithin": "1/20"}
-{"hasQty": "speed"}  {"qtyIn": {"name": "speed", "lo": 0, "hi": "1/2"}}   -- lo/hi は省略可
+{"hasQty": "speed"}  {"qtyIn": {"name": "speed", "lo": 0, "hi": "1/2"}}   -- lo/hi are optional
 {"not": φ}  {"and": [φ, ...]}  {"or": [φ, ...]}  {"implies": [φ, ψ]}
 {"prev": φ}  {"since": [φ, ψ]}  {"once": φ}  {"hist": φ}
-{"sinceEnter": φ}   -- 現在のサブグラフに入って以降に φ が一度は成り立った
+{"sinceEnter": φ}   -- φ has held at least once since entering the current subgraph
 {"anyTool": ["a", "b"]}
 ```
 -/
@@ -124,11 +124,11 @@ def parseRule (j : Json) : Except String Rule := do
   let formula ← (parseFormula (← j.getObjVal? "formula")).mapError (s!"rule {id}: " ++ ·)
   return { id, description, status, static, formula }
 
-/-! ### スキル契約から自動生成されるルール
+/-! ### Rules generated automatically from skill contracts
 
-スキルの `allowed_tools` は「そのスキルのサブグラフ内では宣言されたツールしか呼ばない」
-という時相ルールに変換する。これは静的にはグラフで検査され、実行時にはシールドが強制する
-（script ノードの抽象化の前提を実行時に保証する役割も持つ）。 -/
+A skill's `allowed_tools` becomes the temporal rule "inside that skill's subgraphs, only declared tools are called".
+It is checked statically against the graph and enforced at runtime by the shield
+(which also guarantees at runtime the assumption behind the script-node abstraction). -/
 
 def skillRule (s : SkillDecl) : Option Rule :=
   s.allowedTools.map fun ts =>
@@ -139,10 +139,10 @@ def skillRule (s : SkillDecl) : Option Rule :=
         (.and (.atom (.skill s.name)) (.atom (.kind .tool)))
         (Formula.any (ts.map fun t => .atom (.tool t))) }
 
-/-! ### ルール集合の単調性
+/-! ### Monotonicity of rule sets
 
-受理条件はルールごとの連言なので、ルールを足すと受理されるトレース（＝グラフ・行動）の
-集合は必ず縮む。学習でルールを追加しても既存の保証は弱まらない。 -/
+Acceptance is a conjunction over rules, so adding rules always shrinks the set of accepted traces
+(= graphs/behaviors). Adding rules through learning never weakens existing guarantees. -/
 
 def Accepts (rules : List Rule) (tr : List Event) : Prop :=
   ∀ r ∈ rules, r.status.enforced = true → Always r.formula tr
@@ -151,7 +151,7 @@ theorem Accepts.mono {rs rs' : List Rule} {tr : List Event}
     (h : Accepts (rs ++ rs') tr) : Accepts rs tr :=
   fun r hr he => h r (List.mem_append_left rs' hr) he
 
-/-- グラフがルール集合を満たす: すべての実行トレースが受理される。 -/
+/-- A graph satisfies a rule set: every execution trace is accepted. -/
 def GraphSafe (M : LTS) (rules : List Rule) : Prop :=
   ∀ tr, M.Trace tr → Accepts rules tr
 
@@ -159,7 +159,7 @@ theorem GraphSafe.mono {M : LTS} {rs rs' : List Rule}
     (h : GraphSafe M (rs ++ rs')) : GraphSafe M rs :=
   fun tr ht => (h tr ht).mono
 
-/-- 各強制ルールの証明書が通れば、グラフはルール集合を満たす。 -/
+/-- If the certificate of each enforced rule passes, the graph satisfies the rule set. -/
 theorem graphSafe_of_certs {M : LTS} {rules : List Rule}
     (h : ∀ r ∈ rules, r.status.enforced = true → ∃ cert, certOK M r.formula cert = true) :
     GraphSafe M rules := by

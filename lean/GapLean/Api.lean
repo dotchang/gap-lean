@@ -1,15 +1,15 @@
 /-
-GapLean.Api — JSON リクエスト/レスポンス（Python ブリッジ用）
+GapLean.Api — JSON requests/responses (for the Python bridge)
 
-検証済みの部分（`certOK`, `rankOK`, `Mon.step`, `missingRoutes`）だけが結論を出し、
-探索（`search`, `computeRank`）は証明書と反例を作る役に留める。
+Only the verified parts (`certOK`, `rankOK`, `Mon.step`, `missingRoutes`) draw conclusions;
+search (`search`, `computeRank`) is limited to producing certificates and counterexamples.
 -/
 import GapLean.Shield
 
 namespace GapLean
 open Lean
 
-/-! ### エンコード / デコード -/
+/-! ### Encoding / decoding -/
 
 def ratToJson (q : Rat) : Json := .str (toString q)
 
@@ -55,13 +55,13 @@ def parseList {α} (j : Json) (key : String) (f : Json → Except String α) : E
   | .ok .null | .error _ => .ok []
   | .ok v => .error s!"{key}: expected array, got {v.compress}"
 
-/-- 実行時モニタと同じく、直前の指令位置を順に埋める（古い順のトレース）。 -/
+/-- Fill in the previous commanded position step by step, as the runtime monitor does (oldest-first trace). -/
 def fillPoses (es : List Event) : List Event :=
   (es.foldl (fun (acc, last) e =>
     let e' := { e with prevPose := last }
     (e' :: acc, e.pose.orElse fun _ => last)) (([] : List Event), (none : Option Vec3))).1.reverse
 
-/-- 古い順のトレースで、式が最初に破れる位置（0 始まり）。 -/
+/-- The first position (0-based) at which the formula is violated in an oldest-first trace. -/
 def firstViolation (φ : Formula) (es : List Event) : Option Nat := Id.run do
   let mut m := Mon.init φ
   let mut i := 0
@@ -71,7 +71,7 @@ def firstViolation (φ : Formula) (es : List Event) : Option Nat := Id.run do
     i := i + 1
   return none
 
-/-! ### check: グラフの静的検証 -/
+/-! ### check: static verification of a graph -/
 
 structure RuleResult where
   rule : Rule
@@ -85,8 +85,8 @@ def RuleResult.json (r : RuleResult) : Json :=
     ("ruleStatus", .str r.rule.status.toString),
     ("enforced", .bool r.rule.status.enforced),
     ("status", .str r.status),
-    -- 姿勢非依存なら静的証明は具体実行にも健全に移る（`certOK_sound_concrete`）。
-    -- そうでなければ静的にはリテラル姿勢のみ検査し、残りは実行時シールドが強制する。
+    -- If pose-independent, the static proof soundly transfers to concrete runs (`certOK_sound_concrete`).
+    -- Otherwise only literal poses are checked statically; the rest is enforced by the runtime shield.
     ("staticScope", .str (if !r.rule.static then "runtime-only"
       else if r.rule.formula.poseFree then "sound" else "partial-runtime-enforced")),
     ("explored", toJson r.explored),
@@ -96,7 +96,7 @@ def checkRule (M : LTS) (r : Rule) (maxStates : Nat) : RuleResult :=
   if !r.static then { rule := r, status := "runtime-only" } else
   match search M r.formula maxStates with
   | .proved cert =>
-    -- 検証済み検査器で証明書を確認してはじめて「証明済み」とする
+    -- Only report "proved" once the certificate has been confirmed by the verified checker
     if certOK M r.formula cert then { rule := r, status := "proved", explored := cert.length }
     else { rule := r, status := "internal-error", explored := cert.length }
   | .violation tr => { rule := r, status := "violated", counterexample := tr }
@@ -114,7 +114,7 @@ def checkLiveness (M : LTS) (maxStates : Nat) : LiveResult :=
     let cov := cert.all (fun lm => rank.any (fun lk => lk.1 == lm.1))
     if certOK M .tt cert && rankOK M rank && cov then { status := "proved" }
     else { status := "failed", stuck := locs.filter fun l => !(rank.any (·.1 == l)) }
-  | .violation _ => { status := "failed" }   -- tt は破れないので起こらない
+  | .violation _ => { status := "failed" }   -- cannot happen: tt is never violated
   | .tooLarge _ => { status := "tooLarge" }
 
 def allRules (rules : List Rule) (skills : List SkillDecl) : List Rule :=
@@ -126,7 +126,7 @@ def runCheck (req : Json) : Except String Json := do
   let skills ← parseList req "skills" (fromJson? (α := SkillDecl))
   let maxStates := (req.getObjValAs? Nat "maxStates").toOption.getD 100000
   let M := g.toLTS
-  -- グラフに現れないスキルの allowed_tools ルールは自明に成り立つ（その skill を持つイベントがない）ので省く
+  -- allowed_tools rules for skills absent from the graph hold trivially (no event carries that skill), so skip them
   let skills := skills.filter fun s => g.subgraphs.any (·.skill == s.name)
   let results := (allRules rules skills).map (checkRule M · maxStates)
   let missing := missingRoutes g
@@ -144,7 +144,7 @@ def runCheck (req : Json) : Except String Json := do
     ("liveness", Json.mkObj [("status", .str live.status),
                              ("stuck", toJson (live.stuck.map Loc.toString))])]
 
-/-! ### eval-traces: 実行トレースに対するルール評価（削除候補の検出に使う） -/
+/-! ### eval-traces: evaluate rules on execution traces (used to find removal candidates) -/
 
 def runEvalTraces (req : Json) : Except String Json := do
   let rules ← parseList req "rules" parseRule
@@ -160,7 +160,7 @@ def runEvalTraces (req : Json) : Except String Json := do
     Json.mkObj [("id", .str id), ("violations", .arr viol.toArray)]
   return Json.mkObj [("traces", .arr out.toArray)]
 
-/-! ### rules-check: 失敗から提案されたルール候補の採否判定 -/
+/-! ### rules-check: accept/reject rule candidates proposed from failures -/
 
 def okStatus (s : String) : Bool := s == "proved" || s == "runtime-only"
 
@@ -176,13 +176,13 @@ def runRulesCheck (req : Json) : Except String Json := do
   let graphs ← parseList req "successGraphs" (fromJson? (α := Graph))
   let succ ← parseList req "successTraces" fun t => parseList t "events" parseEvent
   let fail ← parseList req "failureTraces" fun t => parseList t "events" parseEvent
-  -- (i) 失敗トレースを実際に拒否するか（空振りでないこと）
+  -- (i) Does it actually reject the failure trace? (not vacuous)
   let failHits := fail.map fun es => firstViolation cand.formula es
   let rejectsAllFailures := !fail.isEmpty && failHits.all Option.isSome
-  -- (ii) 既知の成功トレースを拒否しないか（過剰に強くないこと）
+  -- (ii) Does it avoid rejecting known success traces? (not overly strong)
   let succHits := succ.map fun es => firstViolation cand.formula es
   let keepsSuccess := succHits.all Option.isNone
-  -- (iii) 既知の成功グラフが、既存ルール＋候補のもとでも検証を通るか（退行なし・充足可能）
+  -- (iii) Do known success graphs still verify under existing rules + candidate? (no regression, satisfiable)
   let base := allRules rules skills |>.filter (·.status.enforced)
   let graphRes := graphs.map fun g =>
     let M := g.toLTS
@@ -207,7 +207,7 @@ def runRulesCheck (req : Json) : Except String Json := do
         ("graph", .str n), ("candidate", rc.json), ("baseRulesOK", .bool b)]).toArray),
     ("reasons", toJson reasons)]
 
-/-! ### monitor: 実行時シールド（JSON lines） -/
+/-! ### monitor: runtime shield (JSON lines) -/
 
 def handleMonitor (s : ShieldState) (req : Json) : Except String (ShieldState × Json) := do
   let op := (req.getObjValAs? String "op").toOption.getD "check"
@@ -220,8 +220,8 @@ def handleMonitor (s : ShieldState) (req : Json) : Except String (ShieldState ×
   | "judge" | "check" | "commit" =>
     let e ← parseEvent (← req.getObjVal? "event")
     let v := s.judge e
-    -- check: 許可されたときだけ実行済みにする（シールド意味論）
-    -- commit: 判定に関係なく観測済みイベントとして記録する（ブロックできないイベント用）
+    -- check: mark as executed only when allowed (shield semantics)
+    -- commit: record as an observed event regardless of the verdict (for events that cannot be blocked)
     let s' := match op with
       | "check" => if v.allow then s.commit e else s
       | "commit" => s.commit e

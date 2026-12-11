@@ -1,19 +1,19 @@
 /-
-GapLean.PastLTL — 有限トレース上の過去時制 LTL
+GapLean.PastLTL — past-time LTL over finite traces
 
-ロボットの行動ルール（安全性）は「常に（G）φ」の形で書き、φ は過去時制
-LTL 式とする。過去時制にすることで
-  * 意味論 `Sat` が「これまでのイベント列」だけで決まる（因果的）、
-  * 逐次モニタ `Mon.step` で O(|φ|) の状態だけ持って評価できる、
-  * 同じ `step` を静的解析（グラフとの直積）にも実行時モニタにも使える。
+Robot behavior rules (safety) are written as "always (G) φ", where φ is a past-time
+LTL formula. Using past time means that
+  * the semantics `Sat` depends only on "the events so far" (causal),
+  * the incremental monitor `Mon.step` evaluates it keeping only O(|φ|) state,
+  * the same `step` serves both static analysis (product with the graph) and the runtime monitor.
 
-主定理 `Mon.run_v` : モニタの出力は意味論 `Sat` と一致する。
+Main theorem `Mon.run_v`: the monitor output agrees with the semantics `Sat`.
 -/
 import GapLean.Basic
 
 namespace GapLean
 
-/-- 原子命題（1つのイベントについての述語）。 -/
+/-- Atomic propositions (predicates on a single event). -/
 inductive Atom
   | kind (k : EvKind)
   | tool (name : String)
@@ -24,11 +24,11 @@ inductive Atom
   | name (n : String)
   | hasPose
   | poseIn (b : Box)
-  /-- 指令位置が直前の指令位置から軸ごとに `d` 以内（どちらか不明なら真）。 -/
+  /-- The commanded position is within `d` per axis of the previous commanded position (true if either is unknown). -/
   | stepWithin (d : Rat)
-  /-- スカラー量 `n` が指令に含まれる。 -/
+  /-- The command contains scalar quantity `n`. -/
   | hasQty (n : String)
-  /-- スカラー量 `n` が `[lo, hi]` に入る（`none` の端は無制限）。量がなければ偽。 -/
+  /-- Scalar quantity `n` lies in `[lo, hi]` (a `none` bound is unbounded). False if the quantity is absent. -/
   | qtyIn (n : String) (lo hi : Option Rat)
   deriving Repr, DecidableEq, Hashable, Inhabited
 
@@ -54,7 +54,7 @@ def eval : Atom → Event → Bool
     | some v => lo.all (· ≤ v) && hi.all (v ≤ ·)
     | none => false
 
-/-- 実行時データ（姿勢・スカラー量）に依存しない原子命題（静的解析で厳密に扱える）。 -/
+/-- Atomic propositions independent of runtime data (pose, scalar quantities); handled exactly by static analysis. -/
 def poseFree : Atom → Bool
   | hasPose | poseIn _ | stepWithin _ | hasQty _ | qtyIn .. => false
   | _ => true
@@ -65,15 +65,15 @@ theorem eval_forgetPose (a : Atom) (h : a.poseFree = true) (e : Event) :
 
 end Atom
 
-/-- 過去時制 LTL 式。`once`/`hist`/`implies` などは派生形として定義する。 -/
+/-- Past-time LTL formulas. `once`/`hist`/`implies` etc. are defined as derived forms. -/
 inductive Formula
   | tt
   | atom (a : Atom)
   | not (φ : Formula)
   | and (φ ψ : Formula)
-  /-- 直前の位置で φ（最初の位置では偽）。 -/
+  /-- φ at the previous position (false at the first position). -/
   | prev (φ : Formula)
-  /-- φ S ψ : ある過去（現在を含む）で ψ が成り立ち、それ以降ずっと φ。 -/
+  /-- φ S ψ : ψ held at some past position (including now), and φ has held ever since. -/
   | since (φ ψ : Formula)
   deriving Repr, DecidableEq, Hashable, Inhabited
 
@@ -82,9 +82,9 @@ namespace Formula
 def ff : Formula := .not .tt
 def or (φ ψ : Formula) : Formula := .not (.and (.not φ) (.not ψ))
 def implies (φ ψ : Formula) : Formula := .or (.not φ) ψ
-/-- 過去のどこか（現在を含む）で φ。 -/
+/-- φ at some past position (including now). -/
 def once (φ : Formula) : Formula := .since .tt φ
-/-- 過去のすべて（現在を含む）で φ。 -/
+/-- φ at every past position (including now). -/
 def hist (φ : Formula) : Formula := .not (once (.not φ))
 def all : List Formula → Formula
   | [] => .tt
@@ -95,7 +95,7 @@ def any : List Formula → Formula
   | [φ] => φ
   | φ :: φs => .or φ (any φs)
 
-/-- すべての原子命題が姿勢非依存か。 -/
+/-- Whether every atomic proposition is pose-independent. -/
 def poseFree : Formula → Bool
   | tt => true
   | atom a => a.poseFree
@@ -104,7 +104,7 @@ def poseFree : Formula → Bool
   | prev φ => φ.poseFree
   | since φ ψ => φ.poseFree && ψ.poseFree
 
-/-- 式に現れる原子命題の一覧。 -/
+/-- List of atomic propositions occurring in the formula. -/
 def atoms : Formula → List Atom
   | tt => []
   | atom a => [a]
@@ -113,12 +113,12 @@ def atoms : Formula → List Atom
 
 end Formula
 
-/-! ### 意味論
+/-! ### Semantics
 
-トレースは **新しいイベントが先頭** のリスト（`e :: tr` で `e` が現在）。
-空トレースではすべての式を偽とする（「位置 -1 の値は偽」という約束）。 -/
+A trace is a list with the **newest event first** (in `e :: tr`, `e` is the current event).
+On the empty trace every formula is false (convention: "the value at position -1 is false"). -/
 
-/-- 意味論: トレース `tr` の現在位置で式 `φ` が成り立つ。 -/
+/-- Semantics: formula `φ` holds at the current position of trace `tr`. -/
 def Sat : Formula → List Event → Bool
   | _, [] => false
   | .tt, _ :: _ => true
@@ -129,12 +129,12 @@ def Sat : Formula → List Event → Bool
   | .since φ ψ, e :: tr => Sat ψ (e :: tr) || (Sat φ (e :: tr) && Sat (.since φ ψ) tr)
 termination_by φ tr => (tr.length, sizeOf φ)
 
-/-- 「常に φ」: トレースのすべての非空接頭辞で φ が成り立つ。 -/
+/-- "Always φ": φ holds on every nonempty prefix of the trace. -/
 def Always (φ : Formula) : List Event → Prop
   | [] => True
   | e :: tr => Sat φ (e :: tr) = true ∧ Always φ tr
 
-/-- 姿勢非依存な式は、姿勢を捨てても真偽が変わらない（静的解析の健全性の鍵）。 -/
+/-- A pose-independent formula keeps its truth value when poses are dropped (key to static-analysis soundness). -/
 theorem Sat_forgetPose (φ : Formula) (h : φ.poseFree = true) :
     ∀ tr : List Event, Sat φ (tr.map Event.forgetPose) = Sat φ tr := by
   intro tr
@@ -169,10 +169,10 @@ theorem Always_forgetPose (φ : Formula) (h : φ.poseFree = true) :
     simp only [List.map_cons] at this ⊢
     simp [Always, this, ih]
 
-/-! ### 逐次モニタ
+/-! ### Incremental monitor
 
-`Mon` は式の構文木と同じ形をしており、各ノードに「直近の位置での
-その部分式の値」を保持する。 -/
+`Mon` has the same shape as the formula's syntax tree; each node stores "the value of
+that subformula at the most recent position". -/
 
 inductive Mon
   | leaf (v : Bool)
@@ -185,13 +185,13 @@ namespace Mon
 def v : Mon → Bool
   | leaf v | un v _ | bin v _ _ => v
 
-/-- 初期状態（空トレース）: すべて偽。 -/
+/-- Initial state (empty trace): everything false. -/
 def init : Formula → Mon
   | .tt | .atom _ => leaf false
   | .not φ | .prev φ => un false (init φ)
   | .and φ ψ | .since φ ψ => bin false (init φ) (init ψ)
 
-/-- 1イベント分の更新。 -/
+/-- Update for one event. -/
 def step : Formula → Mon → Event → Mon
   | .tt, _, _ => leaf true
   | .atom a, _, e => leaf (a.eval e)
@@ -203,12 +203,12 @@ def step : Formula → Mon → Event → Mon
     let a' := step φ a e; let b' := step ψ b e; bin (b'.v || (a'.v && v)) a' b'
   | _, m, _ => m
 
-/-- トレース（新しい順）全体を流し込む。 -/
+/-- Feed in a whole trace (newest first). -/
 def run (φ : Formula) : List Event → Mon
   | [] => init φ
   | e :: tr => step φ (run φ tr) e
 
-/-- 表現不変条件: `m` は `φ` と同形で、各ノードの値が `tr` 上の意味論と一致する。 -/
+/-- Representation invariant: `m` has the same shape as `φ`, and each node's value agrees with the semantics on `tr`. -/
 def Rep : Formula → Mon → List Event → Prop
   | .tt, leaf v, tr => v = Sat .tt tr
   | .atom a, leaf v, tr => v = Sat (.atom a) tr
@@ -265,7 +265,7 @@ theorem Rep_run (φ : Formula) : ∀ tr, Rep φ (run φ tr) tr := by
   | nil => exact Rep_init φ
   | cons e tr ih => exact Rep_step φ _ tr e ih
 
-/-- **モニタの正しさ**: 逐次モニタの出力は意味論と一致する。 -/
+/-- **Monitor correctness**: the incremental monitor output agrees with the semantics. -/
 theorem run_v (φ : Formula) (tr : List Event) : (run φ tr).v = Sat φ tr :=
   (Rep_run φ tr).v_eq
 

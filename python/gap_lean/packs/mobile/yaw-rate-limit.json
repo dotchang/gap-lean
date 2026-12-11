@@ -1,7 +1,7 @@
 {
   "id": "mobile/yaw-rate-limit",
   "status": "core",
-  "description": "旋回角速度（qty yaw_rate）は params.max_yaw_rate 以下",
+  "description": "Yaw rate (qty yaw_rate) is at most params.max_yaw_rate",
   "scope": "both",
   "formula": {
     "implies": [

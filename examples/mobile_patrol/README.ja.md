@@ -151,4 +151,4 @@ cd experiments
 3. `gap-lean profile` で、無効になっているルールを確認します。
 4. 既存のグラフに `gap-lean check` をかけます。
 
-詳しくは [docs/integration.md](../../docs/integration.md) を参照してください。
+詳しくは [docs/integration.ja.md](../../docs/integration.ja.md) を参照してください。

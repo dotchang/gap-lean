@@ -1,7 +1,7 @@
 {
   "id": "manipulation/grip-force-limit",
   "status": "core",
-  "description": "把持力（qty grip_force）は params.max_grip_force 以下",
+  "description": "Grip force (qty grip_force) is at most params.max_grip_force",
   "scope": "both",
   "formula": {
     "implies": [

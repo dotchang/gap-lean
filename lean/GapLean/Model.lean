@@ -1,18 +1,18 @@
 /-
-GapLean.Model — GaP ワークフローの抽象モデルとその遷移系意味論
+GapLean.Model — abstract model of GaP workflows and its transition-system semantics
 
-Python 側の `gap_lean.export` が GaP の `workflow.json` を正規化した
-「抽象グラフ」(JSON) を作り、ここでそれを読み込んで遷移系 `LTS` に変換する。
-この変換は GaP 実行器（`gap/runtime/executor.py`）の振る舞いの
-**形式的意味論の定義**であり、以下の近似を採る（いずれも安全側＝過大近似）:
+On the Python side, `gap_lean.export` normalizes GaP's `workflow.json` into an
+"abstract graph" (JSON); here we read it and convert it into a transition system `LTS`.
+This conversion is the **definition of the formal semantics** of the GaP executor
+(`gap/runtime/executor.py`), with the following approximations (all on the safe side = over-approximations):
 
-* サブグラフ内の条件分岐（router）はすべての分岐を取り得るとする。
-* script ノードは、宣言されたツール集合上の任意の列（0回以上）を発行するとする。
-  集合の外のツールを呼ばないことは実行時シールドが強制する。
-* `parallel = true` のサブグラフ（fan-out / join を含む）は、一本道の先頭ノード列
-  （`seqPrefix`）を順に実行した後、残りのノードの構造は無視して、それらのツール集合上の
-  任意の列を発行してから任意の成功出口で抜けるとする。
-* サブグラフ内のどの時点でも例外が起こり得て、`on_error` 出口で抜けるとする。
+* Conditional branches (routers) inside a subgraph may take any branch.
+* A script node may emit any sequence (zero or more) over its declared tool set.
+  The runtime shield enforces that no tool outside that set is called.
+* A subgraph with `parallel = true` (including fan-out / join) runs its straight-line prefix
+  (`seqPrefix`) in order, then ignores the structure of the remaining nodes, emits any sequence
+  over their tool set, and leaves through any success exit.
+* An exception may occur at any point inside a subgraph, leaving through the `on_error` exit.
 -/
 import Lean.Data.Json
 import GapLean.PastLTL
@@ -20,7 +20,7 @@ import GapLean.PastLTL
 namespace GapLean
 open Lean
 
-/-! ### 抽象グラフ（JSON 入力） -/
+/-! ### Abstract graph (JSON input) -/
 
 structure EndDecl where
   id : String
@@ -30,32 +30,32 @@ structure EndDecl where
 
 structure NodeDecl where
   id : String
-  /-- ツールノード: `[tool]`。script ノード: 呼び得るツール集合。noop/router: `[]`。 -/
+  /-- Tool node: `[tool]`. Script node: the tools it may call. noop/router: `[]`. -/
   tools : List String := []
-  /-- `true` なら `tools` 上の任意の列を発行する（script ノード）。 -/
+  /-- If `true`, emits any sequence over `tools` (script node). -/
   repeatable : Bool := false
-  /-- リテラルで与えられた指令位置（あれば）。各成分は `"p/q"` 形式の有理数文字列。 -/
+  /-- Literal commanded position (if any). Each component is a rational string of the form `"p/q"`. -/
   pose : Option (List String) := none
-  /-- リテラルで与えられたスカラー量 `[[名前, "p/q"], ...]`。 -/
+  /-- Literal scalar quantities `[[name, "p/q"], ...]`. -/
   qty : List (List String) := []
   deriving Repr, Inhabited, FromJson, ToJson
 
 structure SubgraphDecl where
   id : String
   skill : String := ""
-  /-- 成功出口ラベル（`exit.success_values`）。 -/
+  /-- Success exit labels (`exit.success_values`). -/
   successValues : List String := []
   onError : Option String := none
-  /-- トップレベルの遷移先: `(出口ラベル, 遷移先ノード)`。ラベル `"*"` は無条件辺。 -/
+  /-- Top-level targets: `(exit label, target node)`. Label `"*"` is an unconditional edge. -/
   next : List (String × String) := []
   nodes : List NodeDecl := []
-  /-- サブグラフ内の辺（条件辺のすべての行き先を含む）。`START` は予約名。 -/
+  /-- Edges inside the subgraph (including every target of conditional edges). `START` is reserved. -/
   edges : List (String × String) := []
-  /-- `END` へ繋がるノードと、そこで決まる出口ラベル。 -/
+  /-- Nodes connected to `END`, and the exit label determined there. -/
   terminals : List (String × String) := []
   parallel : Bool := false
-  /-- `parallel` のとき、START から一本道で必ず順に実行される先頭ノード列
-  （各ノードは唯一の後続・唯一の先行を持つ単一ツール or noop ノード）。 -/
+  /-- When `parallel`, the prefix of nodes always executed in order along a straight line from START
+  (each a single-tool or noop node with a unique successor and a unique predecessor). -/
   seqPrefix : List String := []
   deriving Repr, Inhabited, FromJson, ToJson
 
@@ -72,10 +72,10 @@ structure Graph where
   deriving Repr, Inhabited, FromJson, ToJson
 
 namespace SubgraphDecl
-/-- 出口ラベルの全体（成功値 ∪ on_error）。 -/
+/-- All exit labels (success values ∪ on_error). -/
 def exits (sg : SubgraphDecl) : List String :=
   sg.successValues ++ sg.onError.toList
-/-- 出口ラベル `l` から遷移できる先。 -/
+/-- Targets reachable from exit label `l`. -/
 def routes (sg : SubgraphDecl) (l : String) : List String :=
   (sg.next.filter (fun p => p.1 == l || p.1 == "*")).map (·.2)
 def node? (sg : SubgraphDecl) (n : String) : Option NodeDecl :=
@@ -89,9 +89,9 @@ def sg? (g : Graph) (n : String) : Option SubgraphDecl := g.subgraphs.find? (·.
 def end? (g : Graph) (n : String) : Option EndDecl := g.ends.find? (·.id == n)
 end Graph
 
-/-! ### 有理数・ベクトルの JSON 読み込み
+/-! ### Reading rationals and vectors from JSON
 
-数値は JSON 数値（10進、正確に有理数化）または `"p/q"` 形式の文字列で受け付ける。 -/
+Numbers are accepted as JSON numbers (decimal, converted exactly to rationals) or as strings of the form `"p/q"`. -/
 
 def ratOfJsonNumber (n : JsonNumber) : Rat :=
   (n.mantissa : Rat) / ((10 : Rat) ^ n.exponent)
@@ -128,22 +128,22 @@ def NodeDecl.qty? (n : NodeDecl) : List (String × Rat) :=
     | [k, v] => (parseRat (.str v)).toOption.map (k, ·)
     | _ => none
 
-/-! ### 遷移系 -/
+/-! ### Transition system -/
 
-/-- 遷移系の位置。 -/
+/-- Locations of the transition system. -/
 inductive Loc
   | start
-  /-- トップレベルノード `n`（サブグラフ or end）を実行する直前。 -/
+  /-- Just before executing top-level node `n` (a subgraph or an end node). -/
   | top (n : String)
-  /-- サブグラフ `sg` 内のノード `n` を実行する直前（script のループ中も含む）。 -/
+  /-- Just before executing node `n` inside subgraph `sg` (including during a script loop). -/
   | pre (sg n : String)
-  /-- サブグラフ `sg` 内のノード `n` を実行し終えた。`n = "START"` は入口。 -/
+  /-- Finished executing node `n` inside subgraph `sg`. `n = "START"` is the entry. -/
   | post (sg n : String)
-  /-- サブグラフ `sg` が出口ラベル `l` で終了した直後。 -/
+  /-- Right after subgraph `sg` finished with exit label `l`. -/
   | exited (sg l : String)
-  /-- end ノード `e` の recovery を `i` 個実行した後。 -/
+  /-- After executing `i` recovery steps of end node `e`. -/
   | recov (e : String) (i : Nat)
-  /-- ワークフロー終了（end ノード `e`）。 -/
+  /-- Workflow finished (end node `e`). -/
   | done (e : String)
   deriving Repr, DecidableEq, Hashable, Inhabited
 
@@ -151,22 +151,22 @@ def Loc.isDone : Loc → Bool
   | .done _ => true
   | _ => false
 
-/-- ラベル付き遷移系。`none` ラベルはイベントを発行しない内部遷移。 -/
+/-- Labeled transition system. A `none` label is an internal transition that emits no event. -/
 structure LTS where
   init : List Loc
   trans : List (Loc × Option Event × Loc)
   deriving Inhabited
 
-/-- 到達可能性: 位置 `l` に、トレース `tr`（新しい順）を発行して到達できる。 -/
+/-- Reachability: location `l` is reachable while emitting trace `tr` (newest first). -/
 inductive Reach (M : LTS) : Loc → List Event → Prop
   | init {l} : l ∈ M.init → Reach M l []
   | eps {l l' tr} : Reach M l tr → (l, none, l') ∈ M.trans → Reach M l' tr
   | step {l l' tr e} : Reach M l tr → (l, some e, l') ∈ M.trans → Reach M l' (e :: tr)
 
-/-- ワークフローが生み得るトレース。 -/
+/-- Traces the workflow can produce. -/
 def LTS.Trace (M : LTS) (tr : List Event) : Prop := ∃ l, Reach M l tr
 
-/-! ### グラフ → 遷移系 -/
+/-! ### Graph → transition system -/
 
 namespace Graph
 
@@ -180,7 +180,7 @@ def enterEv (sg : SubgraphDecl) : Event :=
 def exitEv (sg : SubgraphDecl) (l : String) : Event :=
   { kind := .exit, sg := sg.id, skill := sg.skill, label := l }
 
-/-- end ノードの recovery 列と finish。 -/
+/-- Recovery sequence of an end node, then finish. -/
 def endTrans (e : EndDecl) : List (Loc × Option Event × Loc) :=
   let locAt (i : Nat) : Loc := if i = 0 then .top e.id else .recov e.id i
   let n := e.recovery.length
@@ -190,14 +190,14 @@ def endTrans (e : EndDecl) : List (Loc × Option Event × Loc) :=
   go e.recovery 0 ++
     [(locAt n, some { kind := .finish, name := e.id, label := e.status }, .done e.id)]
 
-/-- サブグラフ内部の遷移。 -/
+/-- Transitions inside a subgraph. -/
 def sgTrans (sg : SubgraphDecl) : List (Loc × Option Event × Loc) :=
   let entry : Loc := .post sg.id "START"
   let enter := (Loc.top sg.id, some (enterEv sg), entry)
   let exitTo (from_ : Loc) (l : String) := (from_, some (exitEv sg l), Loc.exited sg.id l)
   let routing := sg.exits.flatMap fun l => (sg.routes l).map fun t => (Loc.exited sg.id l, none, Loc.top t)
   if sg.parallel then
-    -- 粗いモデル: 一本道の先頭ノード列 → 残りのツール集合上の任意の列 → 任意の成功出口
+    -- Coarse model: straight-line prefix → any sequence over the remaining tool set → any success exit
     let par : Loc := .post sg.id "<parallel>"
     let pre := sg.seqPrefix.filterMap sg.node?
     let rec pchain : Loc → List NodeDecl → List (Loc × Option Event × Loc)
@@ -222,7 +222,7 @@ def sgTrans (sg : SubgraphDecl) : List (Loc × Option Event × Loc) :=
       else match n.tools with
         | [] => [(Loc.pre sg.id n.id, none, Loc.post sg.id n.id)]
         | ts =>
-          -- ツールノードは通常 1 ツール。複数なら列として順に発行する。
+          -- A tool node usually has one tool. If several, emit them in order as a sequence.
           let rec chain : List String → Nat → List (Loc × Option Event × Loc)
             | [], _ => []
             | [t], i => [(if i = 0 then Loc.pre sg.id n.id else Loc.recov s!"{sg.id}/{n.id}" i,
@@ -239,7 +239,7 @@ def sgTrans (sg : SubgraphDecl) : List (Loc × Option Event × Loc) :=
       | none => []
     enter :: nodeT ++ edgeT ++ termT ++ errT ++ routing
 
-/-- **形式的意味論**: 抽象グラフの遷移系。 -/
+/-- **Formal semantics**: the transition system of an abstract graph. -/
 def toLTS (g : Graph) : LTS where
   init := [.start]
   trans :=

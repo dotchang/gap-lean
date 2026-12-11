@@ -1,21 +1,21 @@
 /-
-GapLean.Check — 証明書検査器（certificate checker）とその健全性
+GapLean.Check — certificate checker and its soundness
 
-設計: 「探索は信頼しない、検査だけを信頼する」。
-* `search` は普通の BFS（未検証）。到達可能な（位置, モニタ状態）の集合を
-  帰納的不変条件の **証明書** として出力するか、違反トレース（反例）を返す。
-* `certOK` は証明書を検査する小さな関数で、その健全性 `certOK_sound` を証明する:
-    certOK M φ cert = true → グラフのすべての実行トレースで「常に φ」。
-* 同様に、終了可能性（AG EF done）は順位関数の証明書 `rankOK` で検査する。
+Design: "don't trust the search, trust only the checker".
+* `search` is a plain BFS (unverified). It outputs the set of reachable (location, monitor state)
+  pairs as a **certificate** (inductive invariant), or returns a violating trace (counterexample).
+* `certOK` is a small function that checks the certificate; its soundness `certOK_sound` is proved:
+    certOK M φ cert = true → "always φ" on every execution trace of the graph.
+* Likewise, termination possibility (AG EF done) is checked with a ranking-function certificate `rankOK`.
 
-この分離により、学習で増えたルールに対しても追加の証明は不要（検査器は一度だけ証明すればよい）。
+With this separation, rules added by learning need no extra proofs (the checker is proved once).
 -/
 import Std.Data.HashMap
 import GapLean.Model
 
 namespace GapLean
 
-/-! ### 安全性: 帰納的不変条件の証明書 -/
+/-! ### Safety: inductive invariant certificates -/
 
 abbrev Cert := List (Loc × Mon)
 
@@ -23,7 +23,7 @@ def stepOK (φ : Formula) (cert : Cert) (m : Mon) : Option Event × Loc → Bool
   | (none, b) => cert.contains (b, m)
   | (some e, b) => let m' := Mon.step φ m e; m'.v && cert.contains (b, m')
 
-/-- 証明書検査: 初期状態を含み、遷移で閉じていて、すべての遷移後に φ が真。 -/
+/-- Certificate check: contains the initial state, is closed under transitions, and φ holds after every transition. -/
 def certOK (M : LTS) (φ : Formula) (cert : Cert) : Bool :=
   M.init.all (fun l => cert.contains (l, Mon.init φ)) &&
   cert.all (fun lm => M.trans.all (fun t => t.1 != lm.1 || stepOK φ cert lm.2 t.2))
@@ -42,7 +42,7 @@ private theorem certOK_trans (h : certOK M φ cert = true) {l m oe l'}
   have := h.2 l m hm l oe l' ht
   simpa using this
 
-/-- 不変条件: 到達可能な各（位置, トレース）に対し、証明書中のモニタ状態がトレースを正しく表現する。 -/
+/-- Invariant: for each reachable (location, trace), the monitor state in the certificate correctly represents the trace. -/
 theorem certOK_inv (h : certOK M φ cert = true) :
     ∀ {l tr}, Reach M l tr → ∃ m, (l, m) ∈ cert ∧ Mon.Rep φ m tr := by
   intro l tr hr
@@ -59,7 +59,7 @@ theorem certOK_inv (h : certOK M φ cert = true) :
     simp [stepOK] at this
     exact ⟨_, this.2, Mon.Rep_step φ m tr e hrep⟩
 
-/-- **安全性検査の健全性**: 証明書が通れば、グラフのすべての実行トレースで「常に φ」。 -/
+/-- **Soundness of the safety check**: if the certificate passes, "always φ" holds on every execution trace of the graph. -/
 theorem certOK_sound (h : certOK M φ cert = true) :
     ∀ {l tr}, Reach M l tr → Always φ tr := by
   intro l tr hr
@@ -73,8 +73,8 @@ theorem certOK_sound (h : certOK M φ cert = true) :
     have hv := (Mon.Rep_step φ m tr e hrep).v_eq
     exact ⟨hv ▸ hs.1, ih⟩
 
-/-- 姿勢非依存なルールについては、姿勢を捨てた抽象トレースでの保証が
-具体トレース（実際の指令姿勢を含む）にそのまま移る。 -/
+/-- For pose-independent rules, a guarantee on abstract traces (poses dropped)
+transfers directly to concrete traces (with actual commanded poses). -/
 theorem certOK_sound_concrete (h : certOK M φ cert = true) (hpf : φ.poseFree = true)
     {tr : List Event} (habs : M.Trace (tr.map Event.forgetPose)) : Always φ tr := by
   obtain ⟨l, hr⟩ := habs
@@ -82,16 +82,16 @@ theorem certOK_sound_concrete (h : certOK M φ cert = true) (hpf : φ.poseFree =
 
 end
 
-/-! ### 終了可能性（AG EF done）: 順位関数の証明書 -/
+/-! ### Termination possibility (AG EF done): ranking certificates -/
 
-/-- 位置 `l` から、ある実行で end ノードに到達できる。 -/
+/-- Some execution from location `l` reaches an end node. -/
 inductive CanFinish (M : LTS) : Loc → Prop
   | done {l} : l.isDone = true → CanFinish M l
   | step {l oe l'} : (l, oe, l') ∈ M.trans → CanFinish M l' → CanFinish M l
 
 abbrev Rank := List (Loc × Nat)
 
-/-- 順位証明書の検査: 順位 0 は終了位置、順位 k+1 の位置は順位 ≤ k の位置へ遷移できる。 -/
+/-- Ranking certificate check: rank 0 is a final location; a location of rank k+1 can step to one of rank ≤ k. -/
 def rankOK (M : LTS) (rank : Rank) : Bool :=
   rank.all fun (l, k) =>
     match k with
@@ -121,8 +121,8 @@ theorem rankOK_sound {M : LTS} {rank : Rank} (h : rankOK M rank = true) :
       subst ha; subst hbb
       exact .step ht (ih b' j hb (by omega))
 
-/-- **終了可能性の健全性**: 到達可能集合の証明書（φ = tt）を順位証明書が覆えば、
-到達可能などの状態からも終了できる（AG EF done）。 -/
+/-- **Soundness of termination possibility**: if the ranking certificate covers the reachable-set certificate (φ = tt),
+every reachable state can still terminate (AG EF done). -/
 theorem live_sound {M : LTS} {cert : Cert} {rank : Rank}
     (hc : certOK M .tt cert = true) (hr : rankOK M rank = true)
     (hcov : cert.all (fun lm => rank.any (fun lk => lk.1 == lm.1)) = true) :
@@ -133,9 +133,9 @@ theorem live_sound {M : LTS} {cert : Cert} {rank : Rank}
   obtain ⟨k, hk⟩ := hcov l m hm
   exact rankOK_sound hr k l k hk (Nat.le_refl k)
 
-/-! ### 出口ルーティングの網羅性 -/
+/-! ### Exhaustiveness of exit routing -/
 
-/-- 遷移先が定義されていない (サブグラフ, 出口ラベル) の一覧。 -/
+/-- List of (subgraph, exit label) pairs with no defined target. -/
 def missingRoutes (g : Graph) : List (String × String) :=
   g.subgraphs.flatMap fun sg => (sg.exits.filter fun l => (sg.routes l).isEmpty).map (sg.id, ·)
 
@@ -147,12 +147,12 @@ theorem missingRoutes_sound (g : Graph) (h : missingRoutes g = []) :
     exact ⟨sg, hsg, l, ⟨hl, by simp [hnil]⟩, rfl⟩
   simp [h] at this
 
-/-- 宣言されていない出口ラベルへのマッピング（到達しない死んだ辺; 警告）。 -/
+/-- Mappings for undeclared exit labels (unreachable dead edges; warning). -/
 def deadRoutes (g : Graph) : List (String × String) :=
   g.subgraphs.flatMap fun sg =>
     (sg.next.filter fun (l, _) => l != "*" && !sg.exits.contains l).map fun (l, _) => (sg.id, l)
 
-/-! ### 探索（未検証; 証明書または反例を作る） -/
+/-! ### Search (unverified; produces a certificate or a counterexample) -/
 
 structure Adj where
   out : Std.HashMap Loc (Array (Option Event × Loc))
@@ -162,14 +162,14 @@ def Adj.build (M : LTS) : Adj :=
 
 inductive SearchResult
   | proved (cert : Cert)
-  /-- 違反に至るイベント列（古い順）。 -/
+  /-- Event sequence leading to the violation (oldest first). -/
   | violation (trace : List Event)
   | tooLarge (explored : Nat)
 
-/-- 幅優先探索で到達可能な（位置, モニタ状態）を列挙する。 -/
+/-- Enumerate reachable (location, monitor state) pairs by breadth-first search. -/
 partial def search (M : LTS) (φ : Formula) (maxStates : Nat := 100000) : SearchResult := Id.run do
   let adj := Adj.build M
-  -- parent: 状態 → (親状態, 発行イベント)
+  -- parent: state → (parent state, emitted event)
   let mut parent : Std.HashMap (Loc × Mon) (Option ((Loc × Mon) × Option Event)) := {}
   let mut queue : Array (Loc × Mon) := #[]
   for l in M.init do
@@ -188,7 +188,7 @@ partial def search (M : LTS) (φ : Formula) (maxStates : Nat := 100000) : Search
         | some e => Mon.step φ s.2 e
       if let some e := oe then
         if !m'.v then
-          -- 反例を親リンクから復元
+          -- reconstruct the counterexample from parent links
           let mut tr : List Event := [e]
           let mut cur := s
           let mut fuel := queue.size + 1
@@ -206,7 +206,7 @@ partial def search (M : LTS) (φ : Formula) (maxStates : Nat := 100000) : Search
         queue := queue.push s'
   return .proved queue.toList
 
-/-- 終了位置からの逆向き BFS で順位を付ける。 -/
+/-- Assign ranks by backward BFS from final locations. -/
 partial def computeRank (M : LTS) (locs : List Loc) : Rank := Id.run do
   let mut rev : Std.HashMap Loc (Array Loc) := {}
   for (a, _, b) in M.trans do

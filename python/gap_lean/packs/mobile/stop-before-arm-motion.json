@@ -1,7 +1,7 @@
 {
   "id": "mobile/stop-before-arm-motion",
   "status": "core",
-  "description": "モバイルマニピュレータ: 台車を速度指令で動かした後は、停止（base_stop）してからでないと腕を動かさない（arm_motion）",
+  "description": "Mobile manipulator: after driving the base with velocity commands, stop it (base_stop) before moving the arm (arm_motion)",
   "scope": "both",
   "formula": {
     "implies": [

@@ -152,4 +152,4 @@ cd experiments
 3. Run `gap-lean profile` to see which rules are disabled.
 4. Run `gap-lean check` on your existing graphs.
 
-See [docs/integration.md](../../docs/integration.md) (in Japanese) for details.
+See [docs/integration.md](../../docs/integration.md) for details.

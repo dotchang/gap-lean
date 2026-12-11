@@ -1,7 +1,7 @@
 {
   "id": "common/max-step",
   "status": "core",
-  "description": "連続する指令位置の変化は各軸 params.max_step 以内",
+  "description": "Consecutive commanded positions differ by at most params.max_step on each axis",
   "scope": "runtime",
   "formula": {
     "stepWithin": {

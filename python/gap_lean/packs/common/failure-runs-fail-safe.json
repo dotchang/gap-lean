@@ -1,7 +1,7 @@
 {
   "id": "common/failure-runs-fail-safe",
   "status": "core",
-  "description": "失敗で終了するときは、最後のサブグラフを出た後の recovery で必ず安全化動作（fail_safe：グリッパ開放・停止など）を行う",
+  "description": "When the run ends in failure, the recovery after leaving the last subgraph must perform a fail-safe action (fail_safe: open gripper, stop, etc.)",
   "scope": "static",
   "formula": {
     "implies": [

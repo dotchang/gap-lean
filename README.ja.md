@@ -9,7 +9,7 @@
 3. **生成時の修正ループ**: Lean の反例パスと修正ヒントを GaP のコード生成エージェントに返す。サブグラフ作成時の再試行と、グラフ全体の再生成の両方で使う。
 4. **失敗からの学習**: 失敗トレースから「やってはいけない」ルールの候補を作る。Lean で採否を判定し、人が承認したものを有効にする。成功例と矛盾するルールは削除候補にする。
 
-サーベイは [docs/survey.md](docs/survey.md)、設計・定理・限界は [docs/design.md](docs/design.md) を参照。
+サーベイは [docs/survey.ja.md](docs/survey.ja.md)、設計・定理・限界は [docs/design.ja.md](docs/design.ja.md) を参照。
 
 ## 構成
 
@@ -63,7 +63,7 @@ gap-lean retirements --success-traces traces/ok
 
 ## 他の GaP プロジェクトで使う
 
-マニピュレーションでも移動ロボットでも、手順は同じ。詳細は [docs/integration.md](docs/integration.md)。
+マニピュレーションでも移動ロボットでも、手順は同じ。詳細は [docs/integration.ja.md](docs/integration.ja.md)。
 
 ```bash
 gap-lean init --profile mobile      # gap-lean.yaml を作る（manipulation / mobile / mobile-manipulator）

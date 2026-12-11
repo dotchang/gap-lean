@@ -1,7 +1,7 @@
 {
   "id": "mobile/speed-limit",
   "status": "core",
-  "description": "並進速度（qty speed）は params.max_speed 以下",
+  "description": "Linear speed (qty speed) is at most params.max_speed",
   "scope": "both",
   "formula": {
     "implies": [

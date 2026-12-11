@@ -1,21 +1,21 @@
 /-
-GapLean.Basic — 基本データ型
+GapLean.Basic — basic data types
 
-ロボット行動ルールの対象となる「イベント」と、幾何制約に使う有理数の
-位置・軸平行ボックスを定義する。実数ではなく `Rat` を使うことで、
-すべての比較が決定可能になり、検査器を実行可能かつ証明可能に保てる。
+Defines the "events" that robot behavior rules talk about, and rational
+positions and axis-aligned boxes used for geometric constraints. Using `Rat` instead of reals
+makes every comparison decidable, keeping the checker both executable and provable.
 -/
 
 namespace GapLean
 
-/-- 3次元位置（有理数）。Python 側で float → `fractions.Fraction` に正確変換して渡す。 -/
+/-- 3D position (rational). The Python side converts float → `fractions.Fraction` exactly before passing it. -/
 structure Vec3 where
   x : Rat
   y : Rat
   z : Rat
   deriving Repr, DecidableEq, Hashable
 
-/-- 軸平行ボックス `[lo, hi]`（閉区間の直積）。 -/
+/-- Axis-aligned box `[lo, hi]` (product of closed intervals). -/
 structure Box where
   lo : Vec3
   hi : Vec3
@@ -23,7 +23,7 @@ structure Box where
 
 namespace Box
 
-/-- 仕様（Prop）: 点 `p` がボックス `b` に含まれる。 -/
+/-- Spec (Prop): point `p` lies in box `b`. -/
 def Mem (b : Box) (p : Vec3) : Prop :=
   b.lo.x ≤ p.x ∧ p.x ≤ b.hi.x ∧
   b.lo.y ≤ p.y ∧ p.y ≤ b.hi.y ∧
@@ -32,16 +32,16 @@ def Mem (b : Box) (p : Vec3) : Prop :=
 instance (b : Box) (p : Vec3) : Decidable (b.Mem p) := by
   unfold Mem; infer_instance
 
-/-- 実装（Bool）: ボックス包含判定。 -/
+/-- Implementation (Bool): box membership test. -/
 def contains (b : Box) (p : Vec3) : Bool := decide (b.Mem p)
 
-/-- 健全性かつ完全性: Bool 判定は仕様と一致する。 -/
+/-- Soundness and completeness: the Bool test agrees with the spec. -/
 theorem contains_iff (b : Box) (p : Vec3) : b.contains p = true ↔ b.Mem p := by
   simp [contains]
 
 end Box
 
-/-- 軸ごとの差の上限 `d` 以内（L∞ ノルム）。平方根を避けて有理数で決定可能に保つ。 -/
+/-- Per-axis difference at most `d` (L∞ norm). Avoids square roots to stay decidable over rationals. -/
 def withinStep (d : Rat) (p q : Vec3) : Prop :=
   p.x - q.x ≤ d ∧ q.x - p.x ≤ d ∧
   p.y - q.y ≤ d ∧ q.y - p.y ≤ d ∧
@@ -50,40 +50,40 @@ def withinStep (d : Rat) (p q : Vec3) : Prop :=
 instance (d : Rat) (p q : Vec3) : Decidable (withinStep d p q) := by
   unfold withinStep; infer_instance
 
-/-- イベント種別。
-* `enter` : サブグラフに入った
-* `tool`  : ツール呼び出し（ロボット指令・知覚・計画など）
-* `exit`  : サブグラフが出口ラベル付きで終了した
-* `finish`: ワークフローが end ノードに到達した（`label` に status） -/
+/-- Event kind.
+* `enter` : entered a subgraph
+* `tool`  : tool call (robot command, perception, planning, etc.)
+* `exit`  : a subgraph finished with an exit label
+* `finish`: the workflow reached an end node (status in `label`) -/
 inductive EvKind
   | enter | tool | exit | finish
   deriving Repr, DecidableEq, Hashable, Inhabited
 
-/-- 抽象イベント。静的解析では `pose`/`prevPose` は通常 `none`（不明）。
-実行時モニタでは実際の指令姿勢と直前の指令姿勢が入る。 -/
+/-- Abstract event. In static analysis `pose`/`prevPose` are usually `none` (unknown).
+In the runtime monitor they hold the actual commanded pose and the previous commanded pose. -/
 structure Event where
   kind : EvKind
-  /-- ツール名（`tool`）/ end ノード名（`finish`）。それ以外は空文字列。 -/
+  /-- Tool name (`tool`) / end node name (`finish`). Empty string otherwise. -/
   name : String := ""
-  /-- 現在のサブグラフ名（トップレベルの recovery 中は空文字列）。 -/
+  /-- Current subgraph name (empty string during top-level recovery). -/
   sg : String := ""
-  /-- 現在のサブグラフを所有するスキル名。 -/
+  /-- Name of the skill owning the current subgraph. -/
   skill : String := ""
-  /-- 出口ラベル（`exit`）/ 終了ステータス `success`|`failure`（`finish`）。 -/
+  /-- Exit label (`exit`) / final status `success`|`failure` (`finish`). -/
   label : String := ""
-  /-- 指令された目標位置（あれば）。 -/
+  /-- Commanded target position (if any). -/
   pose : Option Vec3 := none
-  /-- 直前に指令された目標位置（実行時モニタが自動で埋める）。 -/
+  /-- Previously commanded target position (filled in automatically by the runtime monitor). -/
   prevPose : Option Vec3 := none
-  /-- 指令に含まれるスカラー量（速度・力・角速度など）。名前はプロファイルが決める。 -/
+  /-- Scalar quantities in the command (speed, force, angular velocity, etc.). Names are defined by the profile. -/
   qty : List (String × Rat) := []
   deriving Repr, DecidableEq, Hashable, Inhabited
 
-/-- 名前 `n` のスカラー量（最初に現れたもの）。 -/
+/-- Scalar quantity named `n` (first occurrence). -/
 def Event.qtyOf (e : Event) (n : String) : Option Rat :=
   (e.qty.find? (·.1 == n)).map (·.2)
 
-/-- 実行時データ（姿勢・スカラー量）を捨てる抽象化（静的解析で扱うイベントへの写像）。 -/
+/-- Abstraction that drops runtime data (pose, scalar quantities): maps to the events handled by static analysis. -/
 def Event.forgetPose (e : Event) : Event := { e with pose := none, prevPose := none, qty := [] }
 
 end GapLean

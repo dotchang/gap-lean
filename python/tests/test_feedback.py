@@ -29,7 +29,7 @@ def _errors(wf, store):
 def test_feedback_for_missing_gripper_release(store):
     fb = format_feedback(_errors(EXAMPLES / "cable_ur/graph", store), store=store)
     assert "common/failure-runs-fail-safe" in fb
-    assert "安全化動作" in fb                      # the rule's own description
+    assert "fail-safe action" in fb                      # the rule's own description
     assert "counterexample path:" in fb and "finish " in fb
     assert "`recovery` list" in fb                     # finish-specific repair hint
 
